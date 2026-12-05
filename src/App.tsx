@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { listen } from "@tauri-apps/api/event";
 import { getVersion } from "@tauri-apps/api/app";
 import { api } from "./lib/api";
-import { formatNumber, formatBytes } from "./lib/format";
+import { formatNumber, formatBytes, formatDuration } from "./lib/format";
 import { useI18n } from "./i18n";
 import { NavLink, Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
 const Home = lazy(() => import("./pages/Home"));
@@ -336,7 +336,7 @@ export default function App() {
                   </p>
                   {hashProgress.startedAt && hashProgress.status === "reading" && (
                     <p style={{ fontSize: 12, color: "var(--text-dim)", margin: "2px 0" }}>
-                      Temps écoulé : {Math.max(0, Math.round((now - hashProgress.startedAt) / 1000))} s
+                      Temps écoulé : {formatDuration(Math.max(0, Math.round((now - hashProgress.startedAt) / 1000)))}
                     </p>
                   )}
                   {hashProgress.status === "reading" && <span className="spinner" />}
