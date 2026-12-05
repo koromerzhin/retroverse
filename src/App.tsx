@@ -25,22 +25,22 @@ const Classifications = lazy(() => import("./pages/Classifications"));
 const Kiosk = lazy(() => import("./pages/Kiosk"));
 
 const nav = [
-  { to: "/", label: "Accueil", icon: "🏠" },
-  { to: "/library", label: "Bibliothèque", icon: "📚" },
-  { to: "/platforms", label: "Plateformes", icon: "🎮" },
-  { to: "/sources", label: "Sources", icon: "📁" },
-  { to: "/companion", label: "Companion", icon: "🕹️" },
-  { to: "/discovery", label: "Découverte", icon: "🧭" },
-  { to: "/developers", label: "Développeurs", icon: "👨‍💻" },
-  { to: "/publishers", label: "Éditeurs", icon: "🏢" },
-  { to: "/genres", label: "Genres", icon: "🏷️" },
-  { to: "/duplicates", label: "Doublons", icon: "🔍" },
-  { to: "/stats", label: "Statistiques", icon: "📊" },
-  { to: "/collections", label: "Collections", icon: "📂" },
-  { to: "/classifications", label: "Classifications", icon: "🛡️" },
-  { to: "/preservation", label: "Préservation", icon: "🛡️" },
-  { to: "/settings", label: "Paramètres", icon: "⚙️" },
-  { to: "/kiosk", label: "Kiosque", icon: "🖥️" },
+  { to: "/", labelKey: "nav.home", icon: "🏠" },
+  { to: "/library", labelKey: "nav.library", icon: "📚" },
+  { to: "/platforms", labelKey: "nav.platforms", icon: "🎮" },
+  { to: "/sources", labelKey: "nav.sources", icon: "📁" },
+  { to: "/companion", labelKey: "nav.companion", icon: "🕹️" },
+  { to: "/discovery", labelKey: "nav.discovery", icon: "🧭" },
+  { to: "/developers", labelKey: "nav.developers", icon: "👨‍💻" },
+  { to: "/publishers", labelKey: "nav.publishers", icon: "🏢" },
+  { to: "/genres", labelKey: "nav.genres", icon: "🏷️" },
+  { to: "/duplicates", labelKey: "nav.duplicates", icon: "🔍" },
+  { to: "/stats", labelKey: "nav.stats", icon: "📊" },
+  { to: "/collections", labelKey: "nav.collections", icon: "📂" },
+  { to: "/classifications", labelKey: "nav.classifications", icon: "🛡️" },
+  { to: "/preservation", labelKey: "nav.preservation", icon: "🛡️" },
+  { to: "/settings", labelKey: "nav.settings", icon: "⚙️" },
+  { to: "/kiosk", labelKey: "nav.kiosk", icon: "🖥️" },
 ];
 
 export default function App() {
@@ -135,10 +135,10 @@ export default function App() {
     listen<any>("hash-progress", (ev) => {
       if (ev.payload?.status === "cancelled") {
         setHashProgress(null);
-        api.showNotification("RETROVERSE", "Calcul annulé").catch(() => {});
+        api.showNotification("RETROVERSE", t("toast.hashCancelled")).catch(() => {});
       } else if (ev.payload?.status === "done") {
         setHashProgress(null);
-        api.showNotification("RETROVERSE", `Empreintes calculées : ${ev.payload?.done ?? 0} fichier(s)`).catch(() => {});
+        api.showNotification("RETROVERSE", t("toast.hashesDone", { n: ev.payload?.done ?? 0 })).catch(() => {});
       } else {
         const status = ev.payload?.status ?? "scanning";
         setHashProgress({ scanned: ev.payload?.scanned ?? 0, total: ev.payload?.total ?? 0, status, file: ev.payload?.file, done: ev.payload?.done, game: ev.payload?.game, platform: ev.payload?.platform, size: ev.payload?.size, startedAt: ev.payload?.started_at });
@@ -168,25 +168,25 @@ export default function App() {
       }
       if (ev.payload?.status === "cancelled") {
         setScanProgress(null);
-        api.showNotification("RETROVERSE", "Scan annulé").catch(() => {});
+        api.showNotification("RETROVERSE", t("toast.scanCancelled")).catch(() => {});
       } else if (ev.payload?.status === "skipped") {
         setScanProgress(null);
-        api.showNotification("RETROVERSE", "Source inaccessible — scan ignoré").catch(() => {});
+        api.showNotification("RETROVERSE", t("toast.sourceInaccessible")).catch(() => {});
       } else if (ev.payload?.status === "done") {
         setScanProgress((prev) => ({ scanned: ev.payload?.scanned ?? 0, total: ev.payload?.total ?? 0, status: "done", sourceId: ev.payload?.source_id ?? prev?.sourceId, file: ev.payload?.file, folder: ev.payload?.folder ?? prev?.folder }));
         const created = ev.payload?.games_created ?? 0;
         const updated = ev.payload?.games_updated ?? 0;
         const files = ev.payload?.files_found ?? 0;
-        let msg = "Scan terminé";
+        let msg = t("toast.scanDone");
         if (created > 0 || updated > 0) {
-          msg += ` : ${formatNumber(created)} nouveau(x) jeu(x), ${formatNumber(updated)} mis à jour (${formatNumber(files)} fichier(s))`;
+          msg += ` : ${formatNumber(created)} ${t("toast.newGames")}, ${formatNumber(updated)} ${t("toast.updated")} (${formatNumber(files)} ${t("toast.files")})`;
         } else {
-          msg += ` : ${formatNumber(files)} fichier(s), aucune nouveauté`;
+          msg += ` : ${formatNumber(files)} ${t("toast.files")}, ${t("toast.noNew")}`;
         }
         api.showNotification("RETROVERSE", msg).catch(() => {});
         api.countUnknownDumps().then((n) => {
           if (n && n > 0) {
-            api.showNotification("RETROVERSE", `${n} dump(s) inconnu(s) détecté(s) (pas dans les DAT importés).`).catch(() => {});
+            api.showNotification("RETROVERSE", t("toast.unknownDumps", { n })).catch(() => {});
           }
         }).catch(() => {});
         qc.invalidateQueries();
@@ -233,7 +233,7 @@ export default function App() {
             cursor: "pointer",
           }}
         >
-          <span>Scan en cours… {formatNumber(scanProgress.scanned)}{scanProgress.total > 0 ? ` / ${formatNumber(scanProgress.total)}` : ""} fichier(s){scanProgress.total > 0 ? ` (${Math.round((scanProgress.scanned / scanProgress.total) * 100)}%)` : ""}</span>
+          <span>{t("scan.inProgress")} {formatNumber(scanProgress.scanned)}{scanProgress.total > 0 ? ` / ${formatNumber(scanProgress.total)}` : ""} {t("common.files")}{scanProgress.total > 0 ? ` (${Math.round((scanProgress.scanned / scanProgress.total) * 100)}%)` : ""}</span>
           <div style={{ flex: 1, height: 4, background: "var(--bg-3)", borderRadius: 2, overflow: "hidden", maxWidth: 300 }}>
             <div style={{
               height: "100%",
@@ -242,22 +242,22 @@ export default function App() {
               transition: "width .2s",
             }} />
           </div>
-          <span style={{ fontSize: 10, color: "var(--text-muted)" }}>(cliquer pour détails)</span>
-          <button className="btn danger" style={{ fontSize: 11, padding: "2px 8px" }} onClick={async (e) => { e.stopPropagation(); try { await api.cancelScan(); } catch (err) { console.error(err); } }}>Arrêter</button>
+          <span style={{ fontSize: 10, color: "var(--text-muted)" }}>({t("common.clickDetails")})</span>
+          <button className="btn danger" style={{ fontSize: 11, padding: "2px 8px" }} onClick={async (e) => { e.stopPropagation(); try { await api.cancelScan(); } catch (err) { console.error(err); } }}>{t("common.stop")}</button>
         </div>
       )}
       {scanDetails && scanProgress && (
         <div className="modal-backdrop" onClick={() => setScanDetails(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h3 style={{ marginTop: 0 }}>Détails du scan</h3>
+            <h3 style={{ marginTop: 0 }}>{t("scan.details")}</h3>
             <p style={{ fontSize: 13, color: "var(--text-dim)" }}>
               Source : {sources.find((s: any) => s.id === scanProgress.sourceId)?.name || scanProgress.sourceId || "—"}
             </p>
             <p style={{ fontSize: 13, color: "var(--text-dim)" }}>
-              Progression : {formatNumber(scanProgress.scanned)} / {formatNumber(scanProgress.total || 0)} fichier(s){scanProgress.total ? ` (${Math.round((scanProgress.scanned / scanProgress.total) * 100)}%)` : ""}
+              {t("scan.progress", { scanned: formatNumber(scanProgress.scanned), total: formatNumber(scanProgress.total || 0), pct: scanProgress.total ? ` (${Math.round((scanProgress.scanned / scanProgress.total) * 100)}%)` : "" })}
             </p>
             <div style={{ background: "var(--bg-3)", border: "1px solid var(--accent)", borderRadius: 8, padding: 12, marginTop: 8, marginBottom: 8 }}>
-              <p style={{ fontSize: 12, fontWeight: 700, color: "var(--accent)", marginTop: 0, marginBottom: 6 }}>Fichier actuellement en cours de traitement</p>
+              <p style={{ fontSize: 12, fontWeight: 700, color: "var(--accent)", marginTop: 0, marginBottom: 6 }}>{t("scan.currentFile")}</p>
               {scanProgress.file ? (
                 <>
                   <p style={{ fontSize: 13, color: "var(--text)", fontWeight: 600, marginBottom: 4, wordBreak: "break-all" }}>
@@ -266,19 +266,19 @@ export default function App() {
                   <p style={{ fontSize: 11, color: "var(--text-muted)", wordBreak: "break-all", fontFamily: "monospace", marginBottom: 4 }}>
                     {scanProgress.file}
                   </p>
-                  {scanProgress.folder && <p style={{ fontSize: 12, color: "var(--text-dim)", margin: "2px 0" }}>Dossier : {scanProgress.folder}</p>}
-                  <p style={{ fontSize: 12, color: "var(--text-dim)", margin: "2px 0" }}>Statut : {statusLabel(scanProgress.status)}</p>
+                  {scanProgress.folder && <p style={{ fontSize: 12, color: "var(--text-dim)", margin: "2px 0" }}>{t("scan.folder")} : {scanProgress.folder}</p>}
+                  <p style={{ fontSize: 12, color: "var(--text-dim)", margin: "2px 0" }}>{t("common.status")} : {statusLabel(scanProgress.status)}</p>
                 </>
               ) : (
-                <p style={{ fontSize: 12, color: "var(--text-muted)", margin: 0 }}>Aucun fichier en cours de traitement</p>
+                <p style={{ fontSize: 12, color: "var(--text-muted)", margin: 0 }}>{t("hash.noFilesInProgress")}</p>
               )}
             </div>
             <p style={{ fontSize: 13, color: "var(--text-dim)" }}>
-              Statut : {statusLabel(scanProgress.status)}
+              {t("common.status")} : {statusLabel(scanProgress.status)}
             </p>
             <div className="row" style={{ marginTop: 16, justifyContent: "flex-end" }}>
-              <button className="btn" onClick={() => setScanDetails(false)}>Fermer</button>
-              <button className="btn danger" onClick={async () => { try { await api.cancelScan(); } catch {} setScanDetails(false); }}>Arrêter</button>
+              <button className="btn" onClick={() => setScanDetails(false)}>{t("common.close")}</button>
+              <button className="btn danger" onClick={async () => { try { await api.cancelScan(); } catch {} setScanDetails(false); }}>{t("common.stop")}</button>
             </div>
           </div>
         </div>
@@ -294,7 +294,7 @@ export default function App() {
             cursor: "pointer",
           }}
         >
-          <span>Calcul des empreintes… {formatNumber(hashProgress.scanned)} / {formatNumber(hashProgress.total)}{hashProgress.total > 0 ? ` (${Math.round((hashProgress.scanned / hashProgress.total) * 100)}%)` : ""}</span>
+          <span>{t("hash.calculating", { scanned: formatNumber(hashProgress.scanned), total: formatNumber(hashProgress.total), pct: hashProgress.total > 0 ? ` (${Math.round((hashProgress.scanned / hashProgress.total) * 100)}%)` : "" })}</span>
           <div style={{ flex: 1, height: 4, background: "var(--bg-3)", borderRadius: 2, overflow: "hidden", maxWidth: 300 }}>
             <div style={{
               height: "100%",
@@ -303,25 +303,25 @@ export default function App() {
               transition: "width .2s",
             }} />
           </div>
-          <span style={{ fontSize: 10, color: "var(--text-muted)" }}>(cliquer pour détails)</span>
-          <button className="btn danger" style={{ fontSize: 11, padding: "2px 8px" }} onClick={(e) => { e.stopPropagation(); api.cancelHash().catch(() => {}); }}>Arrêter</button>
+          <span style={{ fontSize: 10, color: "var(--text-muted)" }}>({t("common.clickDetails")})</span>
+          <button className="btn danger" style={{ fontSize: 11, padding: "2px 8px" }} onClick={(e) => { e.stopPropagation(); api.cancelHash().catch(() => {}); }}>{t("common.stop")}</button>
         </div>
       )}
       {hashDetails && hashProgress && (
         <div className="modal-backdrop" onClick={() => setHashDetails(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h3 style={{ marginTop: 0 }}>Détails du calcul des empreintes</h3>
+            <h3 style={{ marginTop: 0 }}>{t("hash.details")}</h3>
             <p style={{ fontSize: 13, color: "var(--text-dim)" }}>
-              Progression : {formatNumber(hashProgress.scanned)} / {formatNumber(hashProgress.total)}{hashProgress.total > 0 ? ` (${Math.round((hashProgress.scanned / hashProgress.total) * 100)}%)` : ""}
+              {t("hash.progress", { scanned: formatNumber(hashProgress.scanned), total: formatNumber(hashProgress.total), pct: hashProgress.total > 0 ? ` (${Math.round((hashProgress.scanned / hashProgress.total) * 100)}%)` : "" })}
             </p>
             {hashProgress.platform && (
-              <p style={{ fontSize: 13, color: "var(--text-dim)" }}>Plateforme : {hashProgress.platform}</p>
+              <p style={{ fontSize: 13, color: "var(--text-dim)" }}>{t("stats.platform")} : {hashProgress.platform}</p>
             )}
             {hashProgress.game && (
-              <p style={{ fontSize: 13, color: "var(--text-dim)" }}>Jeu : {hashProgress.game}</p>
+              <p style={{ fontSize: 13, color: "var(--text-dim)" }}>{t("common.game")} : {hashProgress.game}</p>
             )}
             <div style={{ background: "var(--bg-3)", border: "1px solid var(--accent-2)", borderRadius: 8, padding: 12, marginTop: 8, marginBottom: 8 }}>
-              <p style={{ fontSize: 12, fontWeight: 700, color: "var(--accent-2)", marginTop: 0, marginBottom: 6 }}>Fichier actuellement en cours de traitement</p>
+              <p style={{ fontSize: 12, fontWeight: 700, color: "var(--accent-2)", marginTop: 0, marginBottom: 6 }}>{t("hash.currentFileProcessing")}</p>
               {hashProgress.file ? (
                 <>
                   <p style={{ fontSize: 13, color: "var(--text)", fontWeight: 600, marginBottom: 4, wordBreak: "break-all" }}>
@@ -330,24 +330,24 @@ export default function App() {
                   <p style={{ fontSize: 11, color: "var(--text-muted)", wordBreak: "break-all", fontFamily: "monospace", marginBottom: 6 }}>
                     {hashProgress.file}
                   </p>
-                  {typeof hashProgress.size === "number" && <p style={{ fontSize: 12, color: "var(--text-dim)", margin: "2px 0" }}>Taille : {formatBytes(hashProgress.size)}</p>}
+                  {typeof hashProgress.size === "number" && <p style={{ fontSize: 12, color: "var(--text-dim)", margin: "2px 0" }}>{t("common.size")} : {formatBytes(hashProgress.size, { b: t("unit.byte"), kb: t("unit.kb"), mb: t("unit.mb"), gb: t("unit.gb") })}</p>}
                   <p style={{ fontSize: 12, color: "var(--text-dim)", margin: "2px 0" }}>
-                    Opération : {hashProgress.status === "reading" ? "Lecture / calcul de l'empreinte" : hashProgress.status === "file_done" ? "Terminé" : hashProgress.status === "done" ? "Terminé" : hashProgress.status}
+                    {t("hash.operation")} : {hashProgress.status === "reading" ? t("hash.reading") : hashProgress.status === "file_done" ? t("common.done") : hashProgress.status === "done" ? t("common.done") : hashProgress.status}
                   </p>
                   {hashProgress.startedAt && hashProgress.status === "reading" && (
                     <p style={{ fontSize: 12, color: "var(--text-dim)", margin: "2px 0" }}>
-                      Temps écoulé : {formatDuration(Math.max(0, Math.round((now - hashProgress.startedAt) / 1000)))}
+                      {t("hash.elapsed")} : {formatDuration(Math.max(0, Math.round((now - hashProgress.startedAt) / 1000)), { s: t("unit.s"), min: t("unit.min"), h: t("unit.h") })}
                     </p>
                   )}
                   {hashProgress.status === "reading" && <span className="spinner" />}
                 </>
               ) : (
-                <p style={{ fontSize: 12, color: "var(--text-muted)", margin: 0 }}>Aucun fichier en cours de traitement</p>
+                <p style={{ fontSize: 12, color: "var(--text-muted)", margin: 0 }}>{t("hash.noFilesInProgress")}</p>
               )}
             </div>
             {hashHistory.length > 0 && (
               <div style={{ marginTop: 12, maxHeight: 200, overflow: "auto" }}>
-                <p style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Derniers fichiers traités :</p>
+                <p style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>{t("hash.recentFiles")} :</p>
                 <ul style={{ fontSize: 11, color: "var(--text-muted)", paddingLeft: 16, margin: 0 }}>
                   {hashHistory.map((h, i) => (
                     <li key={i} style={{ wordBreak: "break-all" }}>
@@ -358,8 +358,8 @@ export default function App() {
               </div>
             )}
             <div className="row" style={{ marginTop: 16, justifyContent: "flex-end" }}>
-              <button className="btn" onClick={() => setHashDetails(false)}>Fermer</button>
-              <button className="btn danger" onClick={() => { api.cancelHash().catch(() => {}); setHashDetails(false); }}>Arrêter</button>
+              <button className="btn" onClick={() => setHashDetails(false)}>{t("common.close")}</button>
+              <button className="btn danger" onClick={() => { api.cancelHash().catch(() => {}); setHashDetails(false); }}>{t("common.stop")}</button>
             </div>
           </div>
         </div>
@@ -370,7 +370,7 @@ export default function App() {
           <div className="logo"><img src="/favicon.png" alt="RETROVERSE" style={{ width: "100%", height: "100%", objectFit: "contain", borderRadius: 10 }} /></div>
           <div>
             RETROVERSE
-            <small>Collection Companion</small>
+            <small>{t("app.subtitle")}</small>
           </div>
         </div>
         {nav.map((n) => (
@@ -382,7 +382,7 @@ export default function App() {
             onClick={() => setSidebarOpen(false)}
           >
             <span>{n.icon}</span>
-            {n.label}
+            {t(n.labelKey)}
           </NavLink>
         ))}
         <div style={{ marginTop: "auto", padding: "6px 14px 2px", fontSize: 11, color: "var(--text-muted)", letterSpacing: ".3px" }}>
@@ -396,7 +396,7 @@ export default function App() {
           }}
         >
           <span>🚪</span>
-          Quitter
+          {t("common.quit")}
         </button>
       </aside>}
       <main className="main" style={isKiosk ? { marginLeft: 0 } : undefined}>
@@ -426,14 +426,14 @@ export default function App() {
       {shortcutsOpen && (
         <div onClick={() => setShortcutsOpen(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.5)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div onClick={(e) => e.stopPropagation()} style={{ background: "var(--bg-card, #fff)", padding: 20, borderRadius: 8, maxWidth: 420, width: "90%" }}>
-            <h3 style={{ marginTop: 0 }}>Raccourcis clavier</h3>
+            <h3 style={{ marginTop: 0 }}>{t("shortcuts.title")}</h3>
             <ul style={{ listStyle: "none", padding: 0, fontSize: 13, lineHeight: 1.8 }}>
-              <li><kbd>Ctrl/⌘+K</kbd> — Rechercher</li>
-              <li><kbd>Ctrl/⌘+1..9</kbd> — Naviguer vers une page</li>
-              <li><kbd>?</kbd> — Afficher/masquer cette aide</li>
-              <li><kbd>Échap</kbd> — Fermer les panneaux</li>
+              <li><kbd>Ctrl/⌘+K</kbd> — {t("shortcuts.search")}</li>
+              <li><kbd>Ctrl/⌘+1..9</kbd> — {t("shortcuts.navigate")}</li>
+              <li><kbd>?</kbd> — {t("shortcuts.toggle")}</li>
+              <li><kbd>Esc</kbd> — {t("shortcuts.close")}</li>
             </ul>
-            <button className="btn" onClick={() => setShortcutsOpen(false)}>Fermer</button>
+            <button className="btn" onClick={() => setShortcutsOpen(false)}>{t("common.close")}</button>
           </div>
         </div>
       )}

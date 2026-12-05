@@ -19,30 +19,30 @@ export default function Companion() {
       <div className="card">
         <h3 style={{ marginTop: 0 }}>EmuDeck</h3>
         {emudeck ? (
-          <p style={{ color: "var(--success)" }}>Détecté : <code>{emudeck}</code></p>
+          <p style={{ color: "var(--success)" }}>{t("companion.detected")} <code>{emudeck}</code></p>
         ) : (
-          <EmptyState icon="🎮" message="Non détecté." />
+          <EmptyState icon="🎮" message={t("companion.notDetected")} />
         )}
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Émulateurs en cours d'exécution</h3>
+        <h3 style={{ marginTop: 0 }}>{t("companion.runningEmulators")}</h3>
         {(emus || []).length === 0 ? (
-          <EmptyState icon="🎮" message="Aucun émulateur détecté." />
+          <EmptyState icon="🎮" message={t("companion.noEmulators")} />
         ) : (
           <div className="row">{(emus || []).map((e: string) => <span className="badge" key={e}>{e}</span>)}</div>
         )}
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Statistiques de sessions</h3>
+        <h3 style={{ marginTop: 0 }}>{t("companion.sessionStats")}</h3>
         <div className="row">
-          <span className="badge">Sessions : {formatNumber(stats?.total_sessions ?? 0)}</span>
-          <span className="badge">Temps total : {formatNumber(Math.round((stats?.total_seconds ?? 0) / 60))} min</span>
+          <span className="badge">{t("companion.sessions")} : {formatNumber(stats?.total_sessions ?? 0)}</span>
+          <span className="badge">{t("companion.totalTime")} : {formatNumber(Math.round((stats?.total_seconds ?? 0) / 60))} {t("companion.minutes")}</span>
         </div>
         {(stats?.top || []).length > 0 && (
           <table className="table" style={{ marginTop: 12 }}>
-            <thead><tr><th>Jeu</th><th>Sessions</th><th>Temps (min)</th></tr></thead>
+            <thead><tr><th>{t("companion.game")}</th><th>{t("companion.sessions")}</th><th>{t("companion.time")} ({t("companion.minutes")})</th></tr></thead>
             <tbody>
               {stats.top.map((t: any) => (
                 <tr key={t.game_id}><td>{t.game_id.slice(0,8)}</td><td>{t.sessions}</td><td>{Math.round(t.seconds/60)}</td></tr>
@@ -53,18 +53,18 @@ export default function Companion() {
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Sessions récentes</h3>
+        <h3 style={{ marginTop: 0 }}>{t("companion.recentSessions")}</h3>
         {(sessions || []).length === 0 ? (
-          <EmptyState icon="🎮" message="Aucune session." />
+          <EmptyState icon="🎮" message={t("companion.noSessions")} />
         ) : (
           <table className="table">
-            <thead><tr><th>Jeu</th><th>Début</th><th>Durée</th></tr></thead>
+            <thead><tr><th>{t("companion.game")}</th><th>{t("companion.start")}</th><th>{t("companion.duration")}</th></tr></thead>
             <tbody>
               {(sessions || []).slice(0, 20).map((s: any) => (
                 <tr key={s.id}>
                   <td>{s.game_id.slice(0,8)}</td>
                   <td>{new Date(s.started_at).toLocaleString()}</td>
-                  <td>{s.duration_seconds ? Math.round(s.duration_seconds/60) + " min" : "en cours"}</td>
+                  <td>{s.duration_seconds ? Math.round(s.duration_seconds/60) + " " + t("companion.minutes") : t("companion.inProgress")}</td>
                 </tr>
               ))}
             </tbody>

@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, pickDirectory } from "../lib/api";
+import { useI18n } from "../i18n";
 import type { GameSource } from "../types";
 
 type SourceType = "local" | "remote";
 
 export default function Sources() {
   const qc = useQueryClient();
+  const { t } = useI18n();
   const { data: sources, isLoading } = useQuery<GameSource[]>({
     queryKey: ["sources"],
     queryFn: () => api.listSources(),
@@ -168,7 +170,7 @@ export default function Sources() {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Supprimer cette source ?")) return;
+    if (!confirm(t("sources.confirmDelete"))) return;
     try {
       await api.removeSource(id);
       qc.invalidateQueries({ queryKey: ["sources"] });
@@ -222,7 +224,7 @@ export default function Sources() {
     setGlError(null);
     try {
       const n = await api.generateGamelist(glSource.id, glPlatform || undefined);
-      api.showNotification("RETROVERSE", `gamelist.xml généré : ${n} jeu(x).`).catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.gamelistGenerated", { n })).catch(() => {});
       setGlSource(null);
     } catch (e: any) {
       setGlError(String(e));
@@ -235,7 +237,7 @@ export default function Sources() {
 
   return (
     <>
-      <h1 className="page-title">Sources</h1>
+      <h1 className="page-title">{t("nav.sources")}</h1>
       <p className="page-sub">Gestion des sources de ROMs (locale et distante).</p>
 
       {active && (
@@ -248,7 +250,7 @@ export default function Sources() {
       )}
 
       <div style={{ marginBottom: 16 }}>
-        <button className="btn primary" onClick={openAdd} disabled={(sources?.length ?? 0) > 0}>Ajouter une source</button>
+        <button className="btn primary" onClick={openAdd} disabled={(sources?.length ?? 0) > 0}>{t("sources.add")}</button>
       </div>
 
       {isLoading ? (
@@ -256,20 +258,20 @@ export default function Sources() {
       ) : isEmpty ? (
         <div className="empty">
           <div className="icon">📁</div>
-          <p style={{ fontSize: 14, fontWeight: 600 }}>Aucune source configurée</p>
-          <p style={{ color: "var(--text-muted)", fontSize: 13 }}>Une source est nécessaire pour accéder aux ROMs.</p>
-          <button className="btn primary" style={{ marginTop: 12 }} onClick={openAdd}>Ajouter une source</button>
+          <p style={{ fontSize: 14, fontWeight: 600 }}>{t("sources.empty")}</p>
+          <p style={{ color: "var(--text-muted)", fontSize: 13 }}>{t("sources.needSource")}</p>
+          <button className="btn primary" style={{ marginTop: 12 }} onClick={openAdd}>{t("sources.add")}</button>
         </div>
       ) : (
         <div className="card" style={{ padding: 0 }}>
           <table className="table">
             <thead style={{ position: "sticky", top: 0, background: "var(--bg-2)", zIndex: 1 }}>
               <tr>
-                <th>Active</th>
-                <th>Nom</th>
-                <th>Type</th>
-                <th>Emplacement</th>
-                <th>Actions</th>
+                <th>{t("sources.table.active")}</th>
+                <th>{t("sources.table.name")}</th>
+                <th>{t("sources.table.type")}</th>
+                <th>{t("sources.table.path")}</th>
+                <th>{t("sources.table.actions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -288,9 +290,9 @@ export default function Sources() {
                   <td>
                     <div className="row" style={{ gap: 6 }}>
                       <button className="btn" style={{ fontSize: 11, padding: "2px 8px" }} onClick={() => handleTest(s.id)}>Tester</button>
-                      <button className="btn" style={{ fontSize: 11, padding: "2px 8px" }} onClick={() => openGamelistDialog(s)}>Générer gamelist.xml</button>
-                      <button className="btn" style={{ fontSize: 11, padding: "2px 8px" }} onClick={() => startEdit(s)}>Modifier</button>
-                      <button className="btn danger" style={{ fontSize: 11, padding: "2px 8px" }} onClick={() => handleDelete(s.id)}>Supprimer</button>
+                      <button className="btn" style={{ fontSize: 11, padding: "2px 8px" }} onClick={() => openGamelistDialog(s)}>{t("sources.generateGamelist")}</button>
+                      <button className="btn" style={{ fontSize: 11, padding: "2px 8px" }} onClick={() => startEdit(s)}>{t("common.edit")}</button>
+                      <button className="btn danger" style={{ fontSize: 11, padding: "2px 8px" }} onClick={() => handleDelete(s.id)}>{t("common.delete")}</button>
                     </div>
                   </td>
                 </tr>
@@ -303,7 +305,7 @@ export default function Sources() {
       {dialogOpen && (
         <div className="modal-backdrop" onClick={() => setDialogOpen(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 520 }}>
-            <h3 style={{ marginTop: 0 }}>{editing ? "Modifier la source" : "Ajouter une source"}</h3>
+            <h3 style={{ marginTop: 0 }}>{editing ? t("sources.editSource") : t("sources.addSource")}</h3>
 
             {editing && (
               <div style={{ marginTop: 8, marginBottom: 8 }}>
@@ -320,18 +322,18 @@ export default function Sources() {
                 <button className="btn" style={{ flex: 1, padding: 16, flexDirection: "column" }} onClick={() => setDialogType("local")}>
                   <div style={{ fontSize: 24, marginBottom: 4 }}>📁</div>
                   <div style={{ fontWeight: 600 }}>Source locale</div>
-                  <div style={{ fontSize: 12, color: "var(--text-muted)" }}>Utiliser un dossier présent sur cet ordinateur</div>
+                  <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{t("sources.localHint")}</div>
                 </button>
                 <button className="btn" style={{ flex: 1, padding: 16, flexDirection: "column" }} onClick={() => setDialogType("remote")}>
                   <div style={{ fontSize: 24, marginBottom: 4 }}>🌐</div>
                   <div style={{ fontWeight: 600 }}>Source distante (SSH)</div>
-                  <div style={{ fontSize: 12, color: "var(--text-muted)" }}>Accéder à un dossier ROMs sur une machine distante</div>
+                  <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{t("sources.remoteHint")}</div>
                 </button>
               </div>
             )}
 
             {!editing && dialogType !== null && (
-              <button className="btn" style={{ marginBottom: 12, fontSize: 12 }} onClick={() => setDialogType(null)}>← Retour</button>
+              <button className="btn" style={{ marginBottom: 12, fontSize: 12 }} onClick={() => setDialogType(null)}>{t("common.back")}</button>
             )}
 
             {((editing ? editKind : dialogType) === "local") && (
@@ -361,7 +363,7 @@ export default function Sources() {
                   <input className="input" placeholder="sftp://user@host:port/chemin" onChange={(e) => editParseUrl(e.target.value)} />
                 </div>
                 <div style={{ marginTop: 8 }}>
-                  <label style={{ fontSize: 12, color: "var(--text-muted)" }}>Hôte (IP ou nom)</label>
+                  <label style={{ fontSize: 12, color: "var(--text-muted)" }}>{t("sources.host")}</label>
                   <input className="input" value={editing ? editHost : rHost} onChange={(e) => editing ? setEditHost(e.target.value) : setRHost(e.target.value)} />
                 </div>
                 <div style={{ marginTop: 8 }}>
@@ -373,7 +375,7 @@ export default function Sources() {
                   <input className="input" value={editing ? editUser : rUser} onChange={(e) => editing ? setEditUser(e.target.value) : setRUser(e.target.value)} />
                 </div>
                 <div style={{ marginTop: 8 }}>
-                  <label style={{ fontSize: 12, color: "var(--text-muted)" }}>Clé SSH privée</label>
+                  <label style={{ fontSize: 12, color: "var(--text-muted)" }}>{t("sources.sshKey")}</label>
                   <div className="row" style={{ gap: 8 }}>
                     <input className="input" value={editing ? editKey : rKey} onChange={(e) => editing ? setEditKey(e.target.value) : setRKey(e.target.value)} />
                     <button className="btn" onClick={() => handlePickKey(editing ? "edit" : "add")}>Parcourir…</button>
@@ -390,9 +392,9 @@ export default function Sources() {
 
             {((dialogType === "local" || dialogType === "remote") || editing) && (
               <div className="row" style={{ marginTop: 16, justifyContent: "flex-end", gap: 8 }}>
-                <button className="btn" onClick={() => setDialogOpen(false)}>Annuler</button>
+                <button className="btn" onClick={() => setDialogOpen(false)}>{t("common.cancel")}</button>
                 <button className="btn primary" onClick={saveSource} disabled={saving}>
-                  {saving ? <span className="spinner" /> : "Enregistrer"}
+                  {saving ? <span className="spinner" /> : t("common.save")}
                 </button>
               </div>
             )}
@@ -402,7 +404,7 @@ export default function Sources() {
       {glSource && (
         <div className="modal-backdrop" onClick={() => (glBusy ? undefined : setGlSource(null))}>
           <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560 }}>
-            <h3 style={{ marginTop: 0 }}>Générer les gamelist.xml</h3>
+            <h3 style={{ marginTop: 0 }}>{t("sources.generateTitle")}</h3>
             <p style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 0 }}>
               Source : <strong>{glSource.name}</strong> ({glSource.kind === "remote" ? "distante" : "locale"})
             </p>
@@ -413,29 +415,29 @@ export default function Sources() {
               <>
                 {glInfo && (
                   <div style={{ marginTop: 8 }}>
-                    <label style={{ fontSize: 12, color: "var(--text-muted)" }}>Dossier de destination</label>
+                    <label style={{ fontSize: 12, color: "var(--text-muted)" }}>{t("sources.destFolder")}</label>
                     <div style={{ fontFamily: "monospace", fontSize: 12, wordBreak: "break-all" }}>{glInfo.gamelist_dir}</div>
-                    <label style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 8, display: "block" }}>Plateforme</label>
+                    <label style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 8, display: "block" }}>{t("stats.platform")}</label>
                     <select className="select" value={glPlatform} onChange={(e) => setGlPlatform(e.target.value)}>
-                      <option value="">Toutes les plateformes ({glInfo.platforms.length})</option>
+                      <option value="">{t("sources.allPlatforms", { n: glInfo.platforms.length })}</option>
                       {glInfo.platforms.map((p: any) => (
-                        <option key={p.id} value={p.id}>{p.name} — {p.games} jeu(x)</option>
+                        <option key={p.id} value={p.id}>{p.name} — {t("library.count", { n: p.games })}</option>
                       ))}
                     </select>
                     <p style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 8 }}>
-                      Fichiers écrits : <code>{glInfo.gamelist_dir}/&lt;plateforme&gt;/gamelist.xml</code>
+                      {t("sources.filesWritten")} : <code>{glInfo.gamelist_dir}/&lt;plateforme&gt;/gamelist.xml</code>
                     </p>
                   </div>
                 )}
                 {glError && <p style={{ color: "var(--danger)", fontSize: 12, marginTop: 8 }}>{glError}</p>}
                 <div className="row" style={{ marginTop: 16, justifyContent: "flex-end", gap: 8 }}>
-                  <button className="btn" onClick={() => setGlSource(null)} disabled={glBusy}>Annuler</button>
+                  <button className="btn" onClick={() => setGlSource(null)} disabled={glBusy}>{t("common.cancel")}</button>
                   <button
                     className="btn primary"
                     onClick={generateGamelist}
                     disabled={glBusy || !glInfo || glInfo.platforms.length === 0}
                   >
-                    {glBusy ? <span className="spinner" /> : "Générer"}
+                    {glBusy ? <span className="spinner" /> : t("common.generate")}
                   </button>
                 </div>
               </>

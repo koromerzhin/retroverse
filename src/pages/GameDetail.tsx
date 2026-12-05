@@ -100,7 +100,7 @@ export default function GameDetail() {
     setHashingFile(fileId);
     try {
       const n = await api.computeHashesForFile(fileId);
-      api.showNotification("RETROVERSE", `Empreinte calculée pour ${n} fichier(s).`).catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.hashDoneSingle", { n })).catch(() => {});
       qc.invalidateQueries({ queryKey: ["game", id] });
     } catch (e) {
       api.showNotification("RETROVERSE", String(e)).catch(() => {});
@@ -113,7 +113,7 @@ export default function GameDetail() {
     setHashingAll(true);
     try {
       const n = await api.computeHashesForGame(id!);
-      api.showNotification("RETROVERSE", `Empreintes calculées : ${n} fichier(s).`).catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.hashesDoneColon", { n })).catch(() => {});
       qc.invalidateQueries({ queryKey: ["game", id] });
     } catch (e) {
       api.showNotification("RETROVERSE", String(e)).catch(() => {});
@@ -129,7 +129,7 @@ export default function GameDetail() {
     setCopyMsg(null);
     try {
       const res = await api.copyRemoteFiles(remoteSourceId, data.files.map((f) => f.id), dest);
-      setCopyMsg(`Copié : ${res.files} fichier(s), ${res.bytes} octets.${res.errors.length ? " Erreurs: " + res.errors.join("; ") : ""}`);
+      setCopyMsg(`${t("game.copied")} : ${res.files} ${t("common.files")}, ${res.bytes} ${t("unit.byte")}.${res.errors.length ? " " + t("common.errors") + ": " + res.errors.join("; ") : ""}`);
     } catch (e: any) {
       setCopyMsg(String(e));
     }
@@ -142,16 +142,16 @@ export default function GameDetail() {
   return (
     <div>
       <button className="btn" onClick={() => navigate(-1)} style={{ marginBottom: 16 }}>{t("common.back")}</button>
-      <h1 className="page-title">{data.game.title}{presStatus && presStatus !== "unknown" && <span className="badge" style={{ fontSize: 11, marginLeft: 8, verticalAlign: "middle" }}>{presStatus === "verified" ? "✓ vérifié" : presStatus === "bad_dump" ? "✗ bad dump" : presStatus}</span>}</h1>
-      <p className="page-sub">{data.platform?.name ?? "Plateforme inconnue"}</p>
+      <h1 className="page-title">{data.game.title}{presStatus && presStatus !== "unknown" && <span className="badge" style={{ fontSize: 11, marginLeft: 8, verticalAlign: "middle" }}>{presStatus === "verified" ? "✓ " + t("game.verified") : presStatus === "bad_dump" ? "✗ " + t("game.badDump") : presStatus}</span>}</h1>
+      <p className="page-sub">{data.platform?.name ?? t("gameDetail.unknownPlatform")}</p>
 
       <div className="row" style={{ marginBottom: 16, gap: 8 }}>
         <button className={`btn ${tab === "info" ? "primary" : ""}`} onClick={() => setTab("info")}>Informations</button>
         <button className={`btn ${tab === "files" ? "primary" : ""}`} onClick={() => setTab("files")}>Fichiers</button>
-        <button className={`btn ${tab === "hashes" ? "primary" : ""}`} onClick={() => setTab("hashes")}>Empreintes</button>
+        <button className={`btn ${tab === "hashes" ? "primary" : ""}`} onClick={() => setTab("hashes")}>{t("gameDetail.hashes")}</button>
         <button className={`btn ${tab === "media" ? "primary" : ""}`} onClick={() => setTab("media")}>{t("game.media")}</button>
         <button className={`btn ${tab === "versions" ? "primary" : ""}`} onClick={() => setTab("versions")}>Versions</button>
-        <button className={`btn ${tab === "achievements" ? "primary" : ""}`} onClick={() => setTab("achievements")}>Succès</button>
+        <button className={`btn ${tab === "achievements" ? "primary" : ""}`} onClick={() => setTab("achievements")}>{t("game.achievements")}</button>
       </div>
 
       {tab === "info" && (
@@ -187,7 +187,7 @@ export default function GameDetail() {
               </td>
             </tr>
             <tr>
-              <td style={{ fontWeight: 600 }}>Éditeur(s)</td>
+              <td style={{ fontWeight: 600 }}>{t("game.publishers")}</td>
               <td>
                 <select className="select" value={infoPublisher} onChange={(e) => setInfoPublisher(e.target.value)} style={{ width: "100%" }}>
                   <option value="">—</option>
@@ -197,7 +197,7 @@ export default function GameDetail() {
               </td>
             </tr>
             <tr>
-              <td style={{ fontWeight: 600 }}>Développeur(s)</td>
+              <td style={{ fontWeight: 600 }}>{t("game.developers")}</td>
               <td>
                 <select className="select" value={infoDeveloper} onChange={(e) => setInfoDeveloper(e.target.value)} style={{ width: "100%" }}>
                   <option value="">—</option>
@@ -207,11 +207,11 @@ export default function GameDetail() {
               </td>
             </tr>
             <tr>
-              <td style={{ fontWeight: 600, verticalAlign: "top" }}>Classification(s)</td>
+              <td style={{ fontWeight: 600, verticalAlign: "top" }}>{t("gameDetail.classifications")}</td>
               <td>
                 {(gameClassifications && gameClassifications.length > 0) ? (
                   <table className="table" style={{ fontSize: 11, width: "100%" }}>
-                    <thead><tr><th>Organisme</th><th>Classification</th></tr></thead>
+                    <thead><tr><th>{t("gameDetail.org")}</th><th>{t("gameDetail.classification")}</th></tr></thead>
                     <tbody>
                       {gameClassifications.map((c: any) => (
                         <tr key={c.id}><td>{c.system_name ?? "—"}</td><td>{c.value}</td></tr>
@@ -219,15 +219,15 @@ export default function GameDetail() {
                     </tbody>
                   </table>
                 ) : (
-                  <span style={{ color: "var(--text-muted)", fontSize: 12 }}>Aucune classification</span>
+                  <span style={{ color: "var(--text-muted)", fontSize: 12 }}>{t("classifications.noneShort")}</span>
                 )}
               </td>
             </tr>
             <tr>
-              <td style={{ fontWeight: 600, verticalAlign: "top" }}>Date(s) de sortie</td>
+              <td style={{ fontWeight: 600, verticalAlign: "top" }}>{t("gameDetail.releaseDates")}</td>
               <td>
                 <table className="table" style={{ fontSize: 11, width: "100%" }}>
-                  <thead><tr><th>Pays</th><th>Date de sortie</th></tr></thead>
+                  <thead><tr><th>{t("gameDetail.country")}</th><th>{t("gameDetail.releaseDate")}</th></tr></thead>
                   <tbody>
                     <tr><td>Europe</td><td><input className="input" value={infoReleaseEU} onChange={(e) => setInfoReleaseEU(e.target.value)} style={{ width: "100%" }} type="date" /></td></tr>
                     <tr><td>USA</td><td><input className="input" value={infoReleaseUS} onChange={(e) => setInfoReleaseUS(e.target.value)} style={{ width: "100%" }} type="date" /></td></tr>
@@ -253,7 +253,7 @@ export default function GameDetail() {
                 api.showNotification("RETROVERSE", String(e)).catch(() => {});
               }
             }}>
-              Ouvrir le dossier
+              {t("platforms.openFolder")}
             </button>
           )}
           {data.files.length > 0 && (
@@ -278,14 +278,14 @@ export default function GameDetail() {
               qc.invalidateQueries({ queryKey: ["game-classifications", id] });
               qc.invalidateQueries({ queryKey: ["ss-no-result-one", id] });
               qc.invalidateQueries({ queryKey: ["ss-no-result"] });
-              api.showNotification("RETROVERSE", "Métadonnées récupérées.").catch(() => {});
+              api.showNotification("RETROVERSE", t("toast.metadataDone")).catch(() => {});
             } catch (e) {
               api.showNotification("RETROVERSE", String(e)).catch(() => {});
             } finally {
               setSearchingSS(false);
             }
           }}>
-            {searchingSS ? <><span className="spinner" /> Recherche en cours...</> : ssNoResult ? "Aucun résultat ScreenScraper" : "Rechercher sur ScreenScraper"}
+            {searchingSS ? <><span className="spinner" /> {t("game.searching")}</> : ssNoResult ? t("game.noResultSS") : t("game.searchSS")}
           </button>
           {(enrichHistory || []).length > 0 && (
             <div style={{ width: "100%", marginTop: 8 }}>
@@ -293,7 +293,7 @@ export default function GameDetail() {
               <ul style={{ margin: 0, padding: 0, listStyle: "none", fontSize: 12 }}>
                 {(enrichHistory || []).map((h: any) => (
                   <li key={h.id} style={{ display: "flex", justifyContent: "space-between", padding: "2px 0" }}>
-                    <span>{new Date(h.created_at).toLocaleString()} — {h.provider}{h.reverted ? " (annulé)" : ""}</span>
+                    <span>{new Date(h.created_at).toLocaleString()} — {h.provider}{h.reverted ? " (" + t("game.reverted") + ")" : ""}</span>
                     {!h.reverted && (
                       <button className="btn" style={{ fontSize: 10, padding: "2px 6px" }} onClick={async () => {
                         try {
@@ -301,9 +301,9 @@ export default function GameDetail() {
                           qc.invalidateQueries({ queryKey: ["game", id] });
                           qc.invalidateQueries({ queryKey: ["game-metadata", id] });
                           qc.invalidateQueries({ queryKey: ["enrich-history", id] });
-                          api.showNotification("RETROVERSE", "Enrichissement annulé.").catch(() => {});
+                          api.showNotification("RETROVERSE", t("toast.enrichCancelled")).catch(() => {});
                         } catch (e) { api.showNotification("RETROVERSE", String(e)).catch(() => {}); }
-                      }}>Annuler</button>
+                      }}>{t("common.cancel")}</button>
                     )}
                   </li>
                 ))}
@@ -340,14 +340,14 @@ export default function GameDetail() {
               await api.setGameMetadata(id, "description", infoSynopsis).catch(() => {});
               qc.invalidateQueries({ queryKey: ["game", id] });
               qc.invalidateQueries({ queryKey: ["game-metadata", id] });
-              api.showNotification("RETROVERSE", "Informations enregistrées.").catch(() => {});
+              api.showNotification("RETROVERSE", t("toast.infoSaved")).catch(() => {});
             } catch (e) {
               api.showNotification("RETROVERSE", String(e)).catch(() => {});
             } finally {
               setSavingInfo(false);
             }
           }}>
-            {savingInfo ? <><span className="spinner" /> Enregistrement en cours...</> : "Enregistrer toutes les informations"}
+            {savingInfo ? <><span className="spinner" /> {t("gameDetail.saving")}</> : t("gameDetail.saveAll")}
           </button>
         </div>
       </div>
@@ -359,10 +359,10 @@ export default function GameDetail() {
         <table className="table">
           <thead>
             <tr>
-              <th>Nom</th>
-              <th>Extension</th>
-              <th>Taille</th>
-              <th>Chemin</th>
+              <th>{t("common.name")}</th>
+              <th>{t("gameDetail.extension")}</th>
+              <th>{t("common.size")}</th>
+              <th>{t("gameDetail.path")}</th>
             </tr>
           </thead>
           <tbody>
@@ -370,7 +370,7 @@ export default function GameDetail() {
               <tr key={f.id}>
                 <td>{f.filename}</td>
                 <td><span className="badge">{f.extension}</span></td>
-                <td>{formatBytes(f.size)}</td>
+                <td>{formatBytes(f.size, { b: t("unit.byte"), kb: t("unit.kb"), mb: t("unit.mb"), gb: t("unit.gb") })}</td>
                 <td style={{ fontFamily: "monospace", fontSize: 11, color: "var(--text-muted)" }}>{f.path}</td>
               </tr>
             ))}
@@ -386,7 +386,7 @@ export default function GameDetail() {
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
           <h3 style={{ marginTop: 0, marginBottom: 0 }}>{t("gameDetail.hashes")}</h3>
           <button className="btn primary" style={{ fontSize: 11, padding: "2px 8px" }} onClick={hashAll} disabled={hashingAll || data.files.every((f: any) => f.extension === "scummvm") || !data.files.some((f: any) => !f.hash || !f.sha512 || ((f.extension === "zip" || f.extension === "7z") && !f.archive_hash))}>
-            {hashingAll ? "…" : "Calculer toutes les empreintes"}
+            {hashingAll ? "…" : t("gameDetail.hashAll")}
           </button>
         </div>
         {data.files.map((f: any, idx: number) => (
@@ -396,7 +396,7 @@ export default function GameDetail() {
 
               {!f.is_dir && (
                 <button className="btn" style={{ fontSize: 11, padding: "2px 8px" }} onClick={() => hashFile(f.id)} disabled={hashingFile === f.id || f.extension === "scummvm" || (!!f.hash && !!f.sha512 && !((f.extension === "zip" || f.extension === "7z") && !f.archive_hash))}>
-                  {hashingFile === f.id ? "…" : "Calculer les empreintes"}
+                  {hashingFile === f.id ? "…" : t("gameDetail.hashFile")}
                 </button>
               )}
 
@@ -404,18 +404,18 @@ export default function GameDetail() {
 
             {(f.extension === "zip" || f.extension === "7z") ? (
               <table className="table" style={{ fontSize: 11, marginBottom: 8 }}>
-                <thead><tr><th colSpan={2} style={{ textAlign: "left" }}>Fichier (archive)</th></tr></thead>
+                <thead><tr><th colSpan={2} style={{ textAlign: "left" }}>{t("gameDetail.fileArchive")}</th></tr></thead>
                 <tbody>
-                  {f.archive_crc32 ? <tr><td>CRC32</td><td style={{ fontFamily: "monospace", wordBreak: "break-all" }}>{f.archive_crc32}</td></tr> : <tr><td>CRC32</td><td style={{ color: "var(--text-muted)" }}>non calculé</td></tr>}
-                  {f.archive_md5 ? <tr><td>MD5</td><td style={{ fontFamily: "monospace", wordBreak: "break-all" }}>{f.archive_md5}</td></tr> : <tr><td>MD5</td><td style={{ color: "var(--text-muted)" }}>non calculé</td></tr>}
-                  {f.archive_sha1 ? <tr><td>SHA1</td><td style={{ fontFamily: "monospace", wordBreak: "break-all" }}>{f.archive_sha1}</td></tr> : <tr><td>SHA1</td><td style={{ color: "var(--text-muted)" }}>non calculé</td></tr>}
-                  {f.archive_hash ? <tr><td>SHA256</td><td style={{ fontFamily: "monospace", wordBreak: "break-all" }}>{f.archive_hash}</td></tr> : <tr><td>SHA256</td><td style={{ color: "var(--text-muted)" }}>non calculé</td></tr>}
-                  {f.archive_sha512 ? <tr><td>SHA512</td><td style={{ fontFamily: "monospace", wordBreak: "break-all" }}>{f.archive_sha512}</td></tr> : <tr><td>SHA512</td><td style={{ color: "var(--text-muted)" }}>non calculé</td></tr>}
+                  {f.archive_crc32 ? <tr><td>CRC32</td><td style={{ fontFamily: "monospace", wordBreak: "break-all" }}>{f.archive_crc32}</td></tr> : <tr><td>CRC32</td><td style={{ color: "var(--text-muted)" }}>{t("game.notComputed")}</td></tr>}
+                  {f.archive_md5 ? <tr><td>MD5</td><td style={{ fontFamily: "monospace", wordBreak: "break-all" }}>{f.archive_md5}</td></tr> : <tr><td>MD5</td><td style={{ color: "var(--text-muted)" }}>{t("game.notComputed")}</td></tr>}
+                  {f.archive_sha1 ? <tr><td>SHA1</td><td style={{ fontFamily: "monospace", wordBreak: "break-all" }}>{f.archive_sha1}</td></tr> : <tr><td>SHA1</td><td style={{ color: "var(--text-muted)" }}>{t("game.notComputed")}</td></tr>}
+                  {f.archive_hash ? <tr><td>SHA256</td><td style={{ fontFamily: "monospace", wordBreak: "break-all" }}>{f.archive_hash}</td></tr> : <tr><td>SHA256</td><td style={{ color: "var(--text-muted)" }}>{t("game.notComputed")}</td></tr>}
+                  {f.archive_sha512 ? <tr><td>SHA512</td><td style={{ fontFamily: "monospace", wordBreak: "break-all" }}>{f.archive_sha512}</td></tr> : <tr><td>SHA512</td><td style={{ color: "var(--text-muted)" }}>{t("game.notComputed")}</td></tr>}
                 </tbody>
               </table>
             ) : (
               <table className="table" style={{ fontSize: 11, marginBottom: 8 }}>
-                <thead><tr><th colSpan={2} style={{ textAlign: "left" }}>Fichier</th></tr></thead>
+                <thead><tr><th colSpan={2} style={{ textAlign: "left" }}>{t("common.file")}</th></tr></thead>
                 <tbody>
                   {f.crc32 && <tr><td>CRC32</td><td style={{ fontFamily: "monospace", wordBreak: "break-all" }}>{f.crc32}</td></tr>}
                   {f.md5 && <tr><td>MD5</td><td style={{ fontFamily: "monospace", wordBreak: "break-all" }}>{f.md5}</td></tr>}
@@ -446,7 +446,7 @@ export default function GameDetail() {
 
       {tab === "media" && (
       <div className="card" style={{ marginTop: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Médias</h3>
+        <h3 style={{ marginTop: 0 }}>{t("game.mediaTitle")}</h3>
         {details?.cover_url || (metadata || []).some((m: any) => m.kind === "cover") ? (
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             {(() => {
@@ -474,7 +474,7 @@ export default function GameDetail() {
               setSgdbResults(r || []);
             } catch (e: any) { api.showNotification("RETROVERSE", String(e)).catch(() => {}); }
             finally { setSgdbSearching(false); }
-          }}>{sgdbSearching ? "Recherche…" : "Rechercher sur SteamGridDB"}</button>
+          }}>{sgdbSearching ? t("game.searching") : t("gameDetail.searchSteamGridDB")}</button>
         </div>
         {sgdbResults.length > 0 && (
           <ul style={{ fontSize: 12, paddingLeft: 18, marginTop: 8 }}>
@@ -487,10 +487,10 @@ export default function GameDetail() {
                   try {
                     const n = await api.sgdbFetchArtworks(id, r.id);
                     qc.invalidateQueries({ queryKey: ["game-metadata", id] });
-                    api.showNotification("RETROVERSE", `${n} artwork(s) récupéré(s).`).catch(() => {});
+                    api.showNotification("RETROVERSE", t("toast.artworksDone", { n })).catch(() => {});
                   } catch (e: any) { api.showNotification("RETROVERSE", String(e)).catch(() => {}); }
                   finally { setSgdbFetching(false); }
-                }}>Récupérer</button>
+                }}>{t("common.fetch")}</button>
               </li>
             ))}
           </ul>
@@ -499,10 +499,10 @@ export default function GameDetail() {
       )}
       {tab === "versions" && (
       <div className="card" style={{ marginTop: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Versions / Régions</h3>
-        <p style={{ fontSize: 12, color: "var(--text-muted)" }}>Fichiers liés à ce jeu :</p>
+        <h3 style={{ marginTop: 0 }}>{t("game.versions")}</h3>
+        <p style={{ fontSize: 12, color: "var(--text-muted)" }}>{t("game.linkedFiles")}</p>
         <table className="table" style={{ width: "100%", fontSize: 12 }}>
-          <thead><tr><th>Fichier</th><th>Taille</th><th>CRC32</th><th>MD5</th><th>SHA1</th></tr></thead>
+          <thead><tr><th>{t("common.file")}</th><th>{t("common.size")}</th><th>CRC32</th><th>MD5</th><th>SHA1</th></tr></thead>
           <tbody>
             {(data?.files || []).map((f: any) => (
               <tr key={f.id}>
@@ -517,7 +517,7 @@ export default function GameDetail() {
         </table>
         {(relatedGames || []).length > 0 && (
           <>
-            <h4 style={{ marginTop: 16 }}>Jeux liés (même titre, autre plateforme)</h4>
+            <h4 style={{ marginTop: 16 }}>{t("game.linkedGames")}</h4>
             <ul style={{ fontSize: 12, paddingLeft: 18 }}>
               {(relatedGames || []).map((g: any) => (
                 <li key={g.id}>
@@ -532,7 +532,7 @@ export default function GameDetail() {
       )}
       {tab === "achievements" && (
       <div className="card" style={{ marginTop: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Succès RetroAchievements</h3>
+        <h3 style={{ marginTop: 0 }}>{t("game.raAchievements")}</h3>
         <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
           <button className="btn" disabled={raSearching} onClick={async () => {
             if (!id) return;
@@ -542,7 +542,7 @@ export default function GameDetail() {
               setRaResults(r || []);
             } catch (e: any) { api.showNotification("RETROVERSE", String(e)).catch(() => {}); }
             finally { setRaSearching(false); }
-          }}>{raSearching ? "Recherche…" : "Rechercher sur RetroAchievements"}</button>
+          }}>{raSearching ? t("game.searching") : t("gameDetail.searchRetroAchievements")}</button>
         </div>
         {raResults.length > 0 && (
           <ul style={{ fontSize: 12, paddingLeft: 18, marginBottom: 12 }}>
@@ -555,16 +555,16 @@ export default function GameDetail() {
                   try {
                     const n = await api.raFetchAchievements(id, r.id);
                     await refetchAch();
-                    api.showNotification("RETROVERSE", `${n} succès récupérés.`).catch(() => {});
+                    api.showNotification("RETROVERSE", t("toast.achievementsDone", { n })).catch(() => {});
                   } catch (e: any) { api.showNotification("RETROVERSE", String(e)).catch(() => {}); }
                   finally { setRaFetching(false); }
-                }}>Récupérer</button>
+                }}>{t("common.fetch")}</button>
               </li>
             ))}
           </ul>
         )}
         {(achievements || []).length === 0 ? (
-          <p style={{ color: "var(--text-muted)" }}>Aucun succès. Recherchez le jeu sur RetroAchievements pour récupérer les succès.</p>
+          <p style={{ color: "var(--text-muted)" }}>{t("game.noAchievements")}</p>
         ) : (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 10 }}>
             {(achievements || []).map((a: any) => (

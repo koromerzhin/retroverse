@@ -141,7 +141,7 @@ export default function Library() {
     try {
       const n = await api.computeHashesForGame(gameId);
       qc.invalidateQueries({ queryKey: ["games"] });
-      api.showNotification("RETROVERSE", `Empreintes calculées : ${n} fichier(s).`).catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.hashesDoneColon", { n })).catch(() => {});
     } catch (e: any) {
       api.showNotification("RETROVERSE", String(e)).catch(() => {});
     } finally {
@@ -168,7 +168,7 @@ export default function Library() {
       try { await api.computeHashesForGame(id); done++; } catch {}
     }
     qc.invalidateQueries({ queryKey: ["games"] });
-    api.showNotification("RETROVERSE", `Empreintes calculées pour ${done} jeu(x).`).catch(() => {});
+    api.showNotification("RETROVERSE", t("toast.hashesDoneGames", { n: done })).catch(() => {});
     setBatching(false);
     clearSelection();
   };
@@ -181,7 +181,7 @@ export default function Library() {
       try { await api.enrichGame(id, "screenscraper"); done++; } catch {}
     }
     qc.invalidateQueries({ queryKey: ["games"] });
-    api.showNotification("RETROVERSE", `Métadonnées récupérées pour ${done} jeu(x).`).catch(() => {});
+    api.showNotification("RETROVERSE", t("toast.metadataDoneGames", { n: done })).catch(() => {});
     setBatching(false);
     clearSelection();
   };
@@ -191,7 +191,7 @@ export default function Library() {
     if (group === "none") return [["", sortedGames]];
     const map = new Map<string, LibraryEntry[]>();
     for (const e of sortedGames) {
-      const key = group === "platform" ? (e.platform?.name ?? "Inconnu") : (e.developer ?? "—");
+      const key = group === "platform" ? (e.platform?.name ?? t("common.unknown")) : (e.developer ?? "—");
       if (!map.has(key)) map.set(key, []);
       map.get(key)!.push(e);
     }
@@ -216,7 +216,7 @@ export default function Library() {
     let errors: string[] = [];
     const plats = platforms || [];
     if (!activeSource) {
-      api.showNotification("RETROVERSE", "Aucune source active. Configurez une source dans la vue Sources.").catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.noActiveSource")).catch(() => {});
       setCalculatingAll(false);
       return;
     }
@@ -238,9 +238,9 @@ export default function Library() {
     }
     qc.invalidateQueries();
     if (errors.length > 0) {
-      api.showNotification("RETROVERSE", `Calcul terminé avec erreurs : ${errors.join(" | ")}`).catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.calcErrors", { errors: errors.join(" | ") })).catch(() => {});
     } else {
-      api.showNotification("RETROVERSE", "Calcul terminé.").catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.calcDone")).catch(() => {});
     }
     setCalculatingAll(false);
   }
@@ -277,7 +277,7 @@ export default function Library() {
             else navigate("/library");
           }}
         >
-          <option value="">Toutes les plateformes</option>
+          <option value="">{t("library.allPlatforms")}</option>
           {availablePlatforms.map((p) => (
             <option key={p.id} value={p.id}>{p.name} ({platformCounts[p.id]})</option>
           ))}
@@ -293,7 +293,7 @@ export default function Library() {
             navigate(`/library?${params.toString()}`);
           }}
         >
-          <option value="">Tous développeurs</option>
+          <option value="">{t("library.allDevelopers")}</option>
           {(developers || []).map((d) => <option key={d} value={d}>{d}</option>)}
         </select>
         <select
@@ -307,12 +307,12 @@ export default function Library() {
             navigate(`/library?${params.toString()}`);
           }}
         >
-          <option value="">Tous éditeurs</option>
+          <option value="">{t("library.allPublishers")}</option>
           {(publishers || []).map((p) => <option key={p} value={p}>{p}</option>)}
         </select>
         <button className="btn" onClick={() => refetch()}>{t("common.refresh")}</button>
         <button className="btn" style={{ fontSize: 11, padding: "4px 8px" }} onClick={() => setShowFilters((v) => !v)}>
-          {showFilters ? "Masquer filtres" : "Filtres avancés"}
+          {showFilters ? t("library.hideFilters") : t("library.advancedFilters")}
         </button>
         <button className="btn" style={{ fontSize: 11, padding: "4px 8px" }} onClick={() => {
           const blob = new Blob([JSON.stringify(result, null, 2)], { type: "application/json" });
@@ -326,22 +326,22 @@ export default function Library() {
           {t("library.missingHashOnly")}
         </label>
         <button className="btn primary" disabled={calculatingAll} onClick={handleCalculateAll}>
-          {calculatingAll ? <><span className="spinner" /> Calcul en cours...</> : "Tout calculer"}
+          {calculatingAll ? <><span className="spinner" /> {t("library.calculating")}</> : t("library.calculateAll")}
         </button>
         <button className="btn primary" disabled={enrichingAll} onClick={async () => {
           setEnrichingAll(true);
           try { await api.enrichAllEligible(); } catch (e: any) { api.showNotification("RETROVERSE", String(e)).catch(() => {}); }
           finally { setEnrichingAll(false); setEnrichProgress(null); qc.invalidateQueries({ queryKey: ["games"] }); qc.invalidateQueries({ queryKey: ["ss-no-result"] }); }
         }}>
-          {enrichingAll ? <><span className="spinner" /> Recherche en cours...</> : "Rechercher pour tous les jeux"}
+          {enrichingAll ? <><span className="spinner" /> {t("library.searching")}</> : t("library.searchAll")}
         </button>
 
-        <span className="badge">{formatNumber(games?.length ?? 0)} jeu(x)</span>
+        <span className="badge">{t("library.count", { n: formatNumber(games?.length ?? 0) })}</span>
         <div className="row" style={{ marginLeft: "auto", gap: 4, flexWrap: "wrap" }}>
           <select className="select" style={{ maxWidth: 160 }} value={group} onChange={(e) => setGroup(e.target.value)}>
-            <option value="none">Sans groupement</option>
-            <option value="platform">Par plateforme</option>
-            <option value="developer">Par développeur</option>
+            <option value="none">{t("library.groupNone")}</option>
+            <option value="platform">{t("library.groupPlatform")}</option>
+            <option value="developer">{t("library.groupDeveloper")}</option>
           </select>
           <button className={`btn ${view === "cards" ? "primary" : ""}`} onClick={() => { setView("cards"); localStorage.setItem("retroverse.library.view", "cards"); }} title="Cartes">Cards</button>
           <button className={`btn ${view === "list" ? "primary" : ""}`} onClick={() => { setView("list"); localStorage.setItem("retroverse.library.view", "list"); }} title="Liste">Liste</button>
@@ -358,20 +358,20 @@ export default function Library() {
               if (v) params.set("genre", v); else params.delete("genre");
               navigate(`/library?${params.toString()}`);
             }}>
-              <option value="">Tous genres</option>
+              <option value="">{t("library.allGenres")}</option>
               {(genres || []).map((g: string) => <option key={g} value={g}>{g}</option>)}
             </select>
             <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--text-dim)" }}>
               <input type="checkbox" checked={onlyMissingHash} onChange={(e) => setOnlyMissingHash(e.target.checked)} />
-              Empreintes manquantes
+              {t("library.missingHashes")}
             </label>
             <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--text-dim)" }}>
               <input type="checkbox" checked={onlyNoMeta} onChange={(e) => setOnlyNoMeta(e.target.checked)} />
-              Sans métadonnées
+              {t("library.noMetadata")}
             </label>
             <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--text-dim)" }}>
               <input type="checkbox" checked={onlyRecent} onChange={(e) => setOnlyRecent(e.target.checked)} />
-              Récemment ajoutés
+              {t("library.recentlyAdded")}
             </label>
             <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--text-dim)" }}>
               <input type="checkbox" checked={onlyFavorites} onChange={(e) => setOnlyFavorites(e.target.checked)} />
@@ -383,14 +383,14 @@ export default function Library() {
 
       {selected.size > 0 && (
         <div className="card" style={{ marginBottom: 12, padding: 10, display: "flex", gap: 8, alignItems: "center" }}>
-          <span style={{ fontSize: 13, color: "var(--text-dim)" }}>{selected.size} sélectionné(s)</span>
+          <span style={{ fontSize: 13, color: "var(--text-dim)" }}>{selected.size} {t("library.selected")}</span>
           <button className="btn primary" style={{ fontSize: 11, padding: "4px 8px" }} disabled={batching} onClick={batchHash}>
-            {batching ? "…" : "Calculer les empreintes"}
+            {batching ? "…" : t("preservation.computeHashes")}
           </button>
           <button className="btn primary" style={{ fontSize: 11, padding: "4px 8px" }} disabled={batching} onClick={batchEnrich}>
-            {batching ? "…" : "Rechercher sur ScreenScraper"}
+            {batching ? "…" : t("game.searchSS")}
           </button>
-          <button className="btn" style={{ fontSize: 11, padding: "4px 8px" }} onClick={clearSelection}>Annuler</button>
+          <button className="btn" style={{ fontSize: 11, padding: "4px 8px" }} onClick={clearSelection}>{t("common.cancel")}</button>
         </div>
       )}
 
@@ -408,13 +408,13 @@ export default function Library() {
       {enrichProgress && enrichingAll && (
         <div className="card" style={{ marginBottom: 12, padding: 12 }}>
           <p style={{ fontSize: 13, color: "var(--text-dim)", margin: 0 }}>
-            Jeux : {enrichProgress.total} · Éligibles : {enrichProgress.eligible} · Ignorés : {enrichProgress.ignored}
+            {t("library.games")} : {enrichProgress.total} · {t("library.eligible")} : {enrichProgress.eligible} · {t("library.ignored")} : {enrichProgress.ignored}
           </p>
           <p style={{ fontSize: 13, color: "var(--text-dim)", margin: "4px 0" }}>
-            Traités : {enrichProgress.done} / {enrichProgress.eligible} ({enrichProgress.eligible ? Math.round((enrichProgress.done / enrichProgress.eligible) * 100) : 0}%)
+            {t("library.processed")} : {enrichProgress.done} / {enrichProgress.eligible} ({enrichProgress.eligible ? Math.round((enrichProgress.done / enrichProgress.eligible) * 100) : 0}%)
           </p>
           <p style={{ fontSize: 13, color: "var(--text-dim)", margin: "4px 0" }}>
-            Réussis : {enrichProgress.success} · Sans résultat : {enrichProgress.no_result} · Erreurs : {enrichProgress.errors}
+            {t("library.success")} : {enrichProgress.success} · {t("library.noResult")} : {enrichProgress.no_result} · {t("library.errors")} : {enrichProgress.errors}
           </p>
           {enrichProgress.game && <p style={{ fontSize: 12, color: "var(--text-muted)", margin: "4px 0" }}>Jeu actuel : {enrichProgress.game}</p>}
         </div>
@@ -425,7 +425,7 @@ export default function Library() {
       ) : total === 0 ? (
         <EmptyState icon="📚" message={t("library.empty")} />
       ) : sortedGames.length === 0 ? (
-        <EmptyState icon="🔍" message="Aucun jeu ne correspond aux filtres actifs." />
+        <EmptyState icon="🔍" message={t("library.noMatch")} />
       ) : (
         <>
         {view === "cards" ? (
@@ -446,23 +446,23 @@ export default function Library() {
               <div className="cover">{cover ? <img src={cover} alt="" style={{ width: "100%", height: "100%", objectFit: "contain", borderRadius: 8 }} loading="lazy" /> : "🎮"}</div>
               <div className="info">
                 <div className="title">{e.game.title}</div>
-                <div className="meta">{e.platform?.name ?? "Inconnu"} · {e.file_count} fichier(s) · {presBadge(presStatus(e.game.id))}</div>
+                <div className="meta">{e.platform?.name ?? t("common.unknown")} · {e.file_count} {t("common.files")} · {presBadge(presStatus(e.game.id))}</div>
                 {(e.developer || e.publisher) && <div className="meta" style={{ fontSize: 10 }}>{[e.developer, e.publisher].filter(Boolean).join(" · ")}</div>}
                 <button className="btn" style={{ fontSize: 11, padding: "2px 6px", marginTop: 4 }} onClick={(ev) => { ev.stopPropagation(); api.toggleFavorite(e.game.id).then(() => qc.invalidateQueries({ queryKey: ["favorites"] })); }}>
                   {(favorites || []).includes(e.game.id) ? "★" : "☆"}
                 </button>
                 {needsHash(e) && (
                   <button className="btn" style={{ fontSize: 11, padding: "2px 8px", marginTop: 6 }} disabled={hashingGame === e.game.id} onClick={(ev) => { ev.stopPropagation(); hashGame(e.game.id); }}>
-                    {hashingGame === e.game.id ? "…" : "Calculer les empreintes"}
+                    {hashingGame === e.game.id ? "…" : t("preservation.computeHashes")}
                   </button>
                 )}
                 {isEligible(e) && !hasNoResult(e.game.id) && (
-                  <button className="btn primary" style={{ fontSize: 11, padding: "2px 8px", marginTop: 6, marginLeft: 4 }} onClick={(ev) => { ev.stopPropagation(); api.enrichGame(e.game.id, "screenscraper").then(() => { qc.invalidateQueries({ queryKey: ["games"] }); qc.invalidateQueries({ queryKey: ["ss-no-result"] }); api.showNotification("RETROVERSE", "Métadonnées récupérées.").catch(() => {}); }).catch((err) => { qc.invalidateQueries({ queryKey: ["ss-no-result"] }); api.showNotification("RETROVERSE", String(err)).catch(() => {}); }); }}>
-                    Rechercher
+                  <button className="btn primary" style={{ fontSize: 11, padding: "2px 8px", marginTop: 6, marginLeft: 4 }} onClick={(ev) => { ev.stopPropagation(); api.enrichGame(e.game.id, "screenscraper").then(() => { qc.invalidateQueries({ queryKey: ["games"] }); qc.invalidateQueries({ queryKey: ["ss-no-result"] }); api.showNotification("RETROVERSE", t("toast.metadataDone")).catch(() => {}); }).catch((err) => { qc.invalidateQueries({ queryKey: ["ss-no-result"] }); api.showNotification("RETROVERSE", String(err)).catch(() => {}); }); }}>
+                    {t("common.searchBtn")}
                   </button>
                 )}
                 {hasNoResult(e.game.id) && (
-                  <span style={{ fontSize: 11, color: "var(--text-muted)", marginLeft: 4 }}>Aucun résultat</span>
+                  <span style={{ fontSize: 11, color: "var(--text-muted)", marginLeft: 4 }}>{t("library.noResult")}</span>
                 )}
               </div>
             </div>
@@ -477,11 +477,11 @@ export default function Library() {
                 <th><input type="checkbox" onChange={(e) => e.target.checked ? selectAll() : clearSelection()} /></th>
                 {cols.title && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("title")}>Titre {sortKey === "title" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
                 {cols.platform && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("platform")}>Plateforme {sortKey === "platform" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
-                {cols.developer && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("developer")}>Développeur {sortKey === "developer" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
-                {cols.publisher && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("publisher")}>Éditeur {sortKey === "publisher" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
+                {cols.developer && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("developer")}>{t("library.colDeveloper")} {sortKey === "developer" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
+                {cols.publisher && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("publisher")}>{t("library.colPublisher")} {sortKey === "publisher" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
                 {cols.files && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("files")}>Fichiers {sortKey === "files" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
-                {cols.hashes && <th>Empreintes</th>}
-                {cols.pres && <th>Préserv.</th>}
+                {cols.hashes && <th>{t("library.colHashes")}</th>}
+                {cols.pres && <th>{t("library.colPres")}</th>}
               </tr>
             </thead>
             <tbody>
@@ -491,23 +491,23 @@ export default function Library() {
                 <tr key={e.game.id} onClick={() => navigate(`/game/${e.game.id}`)} style={{ cursor: "pointer", height: ROW_HEIGHT }}>
                 <td onClick={(ev) => ev.stopPropagation()}><input type="checkbox" checked={selected.has(e.game.id)} onChange={() => toggleSelect(e.game.id)} /></td>
                   {cols.title && <td>{e.game.title}</td>}
-                  {cols.platform && <td>{e.platform?.name ?? "Inconnu"}</td>}
+                  {cols.platform && <td>{e.platform?.name ?? t("common.unknown")}</td>}
                   {cols.developer && <td>{e.developer ?? "—"}</td>}
                   {cols.publisher && <td>{e.publisher ?? "—"}</td>}
                   {cols.files && <td>{e.file_count}</td>}
                   {cols.hashes && <td onClick={(ev) => ev.stopPropagation()}>
                     {needsHash(e) ? (
                       <button className="btn" style={{ fontSize: 11, padding: "2px 8px" }} disabled={hashingGame === e.game.id} onClick={() => hashGame(e.game.id)}>
-                        {hashingGame === e.game.id ? "…" : "Calculer"}
+                        {hashingGame === e.game.id ? "…" : t("common.compute")}
                       </button>
                     ) : "✓"}
                     {isEligible(e) && !hasNoResult(e.game.id) && (
-                      <button className="btn primary" style={{ fontSize: 11, padding: "2px 8px", marginLeft: 4 }} onClick={() => { api.enrichGame(e.game.id, "screenscraper").then(() => { qc.invalidateQueries({ queryKey: ["games"] }); qc.invalidateQueries({ queryKey: ["ss-no-result"] }); api.showNotification("RETROVERSE", "Métadonnées récupérées.").catch(() => {}); }).catch((err) => { qc.invalidateQueries({ queryKey: ["ss-no-result"] }); api.showNotification("RETROVERSE", String(err)).catch(() => {}); }); }}>
-                        Rechercher
+                      <button className="btn primary" style={{ fontSize: 11, padding: "2px 8px", marginLeft: 4 }} onClick={() => { api.enrichGame(e.game.id, "screenscraper").then(() => { qc.invalidateQueries({ queryKey: ["games"] }); qc.invalidateQueries({ queryKey: ["ss-no-result"] }); api.showNotification("RETROVERSE", t("toast.metadataDone")).catch(() => {}); }).catch((err) => { qc.invalidateQueries({ queryKey: ["ss-no-result"] }); api.showNotification("RETROVERSE", String(err)).catch(() => {}); }); }}>
+                        {t("common.searchBtn")}
                       </button>
                     )}
                     {hasNoResult(e.game.id) && (
-                      <span style={{ fontSize: 11, color: "var(--text-muted)", marginLeft: 4 }}>Aucun résultat</span>
+                      <span style={{ fontSize: 11, color: "var(--text-muted)", marginLeft: 4 }}>{t("library.noResult")}</span>
                     )}
                   </td>}
                   {cols.pres && <td>{presBadge(presStatus(e.game.id))}</td>}
@@ -526,7 +526,7 @@ export default function Library() {
           </table>
         </div>
         )}
-        <p style={{ color: "var(--text-dim)", fontSize: 12, marginTop: 8 }}>{formatNumber(total)} jeu(x)</p>
+        <p style={{ color: "var(--text-dim)", fontSize: 12, marginTop: 8 }}>{t("library.count", { n: formatNumber(total) })}</p>
         {totalPages > 1 && (
           <div className="row" style={{ marginTop: 20, justifyContent: "center", gap: 8 }}>
             <button className="btn" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>←</button>

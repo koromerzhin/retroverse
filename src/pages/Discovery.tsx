@@ -29,13 +29,13 @@ export default function Discovery() {
       <p className="page-sub">{t("discovery.subtitle")}</p>
 
       <div className="row" style={{ marginBottom: 16, alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-        <SearchInput value={search} onChange={setSearch} placeholder="Rechercher…" maxWidth={260} />
+        <SearchInput value={search} onChange={setSearch} maxWidth={260} />
       </div>
 
       <div className="card">
-        <h3 style={{ marginTop: 0 }}>Doublons détectés</h3>
+        <h3 style={{ marginTop: 0 }}>{t("discovery.duplicates")}</h3>
         {(duplicates || []).length === 0 ? (
-          <EmptyState icon="🔍" message="Aucun doublon." />
+          <EmptyState icon="🔍" message={t("discovery.noDuplicates")} />
         ) : (
           (duplicates || []).map((d: any, i: number) => (
             <div key={i} style={{ marginBottom: 10 }}>
@@ -49,13 +49,13 @@ export default function Discovery() {
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Collections</h3>
+        <h3 style={{ marginTop: 0 }}>{t("discovery.collections")}</h3>
         <div className="row" style={{ marginBottom: 12, gap: 8 }}>
-          <input className="input" placeholder="Nouvelle collection" value={collName} onChange={(e) => setCollName(e.target.value)} style={{ maxWidth: 260 }} />
-          <button className="btn primary" onClick={() => createMut.mutate()} disabled={!collName.trim() || createMut.isPending}>Créer</button>
+          <input className="input" placeholder={t("discovery.newCollection")} value={collName} onChange={(e) => setCollName(e.target.value)} style={{ maxWidth: 260 }} />
+          <button className="btn primary" onClick={() => createMut.mutate()} disabled={!collName.trim() || createMut.isPending}>{t("discovery.create")}</button>
         </div>
         {(collections || []).length === 0 ? (
-          <EmptyState icon="📂" message="Aucune collection." />
+          <EmptyState icon="📂" message={t("discovery.noCollections")} />
         ) : (
           <ul style={{ paddingLeft: 20, fontSize: 13 }}>
             {(collections || []).map((c: any) => <li key={c.id}>{c.name}</li>)}
@@ -64,11 +64,11 @@ export default function Discovery() {
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Jeux à redécouvrir</h3>
+        <h3 style={{ marginTop: 0 }}>{t("discovery.rediscover")}</h3>
         {filteredMissing.length === 0 ? (
-          <EmptyState icon="🎮" message="Rien à signaler." />
+          <EmptyState icon="🎮" message={t("discovery.nothing")} />
         ) : (
-          <p style={{ color: "var(--text-dim)", fontSize: 13 }}>{formatNumber(filteredMissing.length)} jeu(x) avec fichiers manquants ou sans fichier.</p>
+          <p style={{ color: "var(--text-dim)", fontSize: 13 }}>{t("discovery.missing", { n: formatNumber(filteredMissing.length) })}</p>
         )}
       </div>
     </>
