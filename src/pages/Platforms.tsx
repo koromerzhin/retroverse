@@ -89,15 +89,15 @@ export default function Platforms() {
         await openPath(local.path);
         return;
       } catch (e: any) {
-        alert(`Impossible d'ouvrir : ${local.path} (${e})`);
+        alert(t("platforms.cannotOpen", { path: local.path, e }));
         return;
       }
     }
     const remote = (sources || []).find((s: any) => s.kind === "remote");
     if (remote) {
-      alert(`Dossier distant : ${remote.remote_path || remote.path}/${plat.slug}`);
+      alert(t("platforms.remoteFolder", { path: (remote.remote_path || remote.path) + "/" + plat.slug }));
     } else {
-      alert("Aucun dossier local trouvé pour cette plateforme.");
+      alert(t("platforms.noLocalFolder"));
     }
   }
 
@@ -122,7 +122,7 @@ export default function Platforms() {
 
   async function handleScanPlatform(p: Platform) {
     if (!sources || sources.length === 0) {
-      api.showNotification("RETROVERSE", "Aucune source configurée.").catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.noSourceConfigured")).catch(() => {});
       return;
     }
     setScanning(p.id);
@@ -142,11 +142,11 @@ export default function Platforms() {
       }
     }
     if (errors.length > 0) {
-      api.showNotification("RETROVERSE", `Scan ${p.name} : ${errors.join(" | ")}`).catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.scanErrors", { name: p.name, errors: errors.join(" | ") })).catch(() => {});
     } else if (totalFiles === 0) {
-      api.showNotification("RETROVERSE", `Scan ${p.name} : aucun fichier trouvé.`).catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.scanNoFiles", { name: p.name })).catch(() => {});
     } else {
-      api.showNotification("RETROVERSE", `Scan ${p.name} terminé : ${formatNumber(totalFiles)} fichier(s), ${formatNumber(totalGames)} nouveau(x) jeu(x).`).catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.scanDonePlatform", { name: p.name, files: formatNumber(totalFiles), games: formatNumber(totalGames) })).catch(() => {});
     }
     setScanning(null);
     (window as any).__retroverseScanningPlatform = false;
@@ -159,7 +159,7 @@ export default function Platforms() {
     setHashingPlatform(p.id);
     try {
       const n = await api.computeHashesForPlatform(p.id);
-      api.showNotification("RETROVERSE", `Empreintes calculées : ${formatNumber(n)} fichier(s) pour ${p.name}.`).catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.hashesDoneForPlatform", { n: formatNumber(n), name: p.name })).catch(() => {});
       qc.invalidateQueries({ queryKey: ["unhashed-counts"] });
     } catch (e: any) {
       api.showNotification("RETROVERSE", `Erreur : ${e}`).catch(() => {});
@@ -170,11 +170,11 @@ export default function Platforms() {
 
   async function handleScanAll() {
     if (!platforms || platforms.length === 0) {
-      api.showNotification("RETROVERSE", "Aucune plateforme.").catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.noPlatforms")).catch(() => {});
       return;
     }
     if (!activeSource) {
-      api.showNotification("RETROVERSE", "Aucune source active. Configurez une source dans la vue Sources.").catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.noActiveSource")).catch(() => {});
       return;
     }
     setScanningAll(true);
@@ -195,11 +195,11 @@ export default function Platforms() {
       }
     }
     if (errors.length > 0) {
-      api.showNotification("RETROVERSE", `Scan complet terminé avec erreurs : ${errors.join(" | ")}`).catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.scanAllErrors", { errors: errors.join(" | ") })).catch(() => {});
     } else if (totalFiles === 0) {
-      api.showNotification("RETROVERSE", "Scan complet terminé : aucun fichier trouvé.").catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.scanAllNoFiles")).catch(() => {});
     } else {
-      api.showNotification("RETROVERSE", `Scan complet terminé : ${formatNumber(totalFiles)} fichier(s), ${formatNumber(totalGames)} nouveau(x) jeu(x).`).catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.scanAllDone", { files: formatNumber(totalFiles), games: formatNumber(totalGames) })).catch(() => {});
     }
     setScanningAll(false);
     (window as any).__retroverseScanAll = false;
@@ -240,9 +240,9 @@ export default function Platforms() {
     qc.invalidateQueries({ queryKey: ["platform-game-counts"] });
     qc.invalidateQueries({ queryKey: ["platform-file-counts"] });
     if (errors.length > 0) {
-      api.showNotification("RETROVERSE", `Calcul terminé avec erreurs : ${errors.join(" | ")}`).catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.calcErrors", { errors: errors.join(" | ") })).catch(() => {});
     } else {
-      api.showNotification("RETROVERSE", "Calcul terminé.").catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.calcDone")).catch(() => {});
     }
     setCalculatingAll(false);
   }
@@ -253,25 +253,25 @@ export default function Platforms() {
       <p className="page-sub">{t("platforms.subtitle")}</p>
 
       <div className="row" style={{ marginBottom: 16, alignItems: "center", flexWrap: "wrap" }}>
-        <SearchInput value={search} onChange={setSearch} placeholder="Rechercher une plateforme…" maxWidth={260} />
+        <SearchInput value={search} onChange={setSearch} placeholder={t("platforms.searchPlaceholder")} maxWidth={260} />
         <span style={{ fontSize: 13, color: "var(--text-dim)" }}>{t("platforms.sortBy")}</span>
         <select className="select" style={{ maxWidth: 180 }} value={sortKey} onChange={(e) => setSortKey(e.target.value as "name" | "manufacturer" | "year" | "count")}>
           <option value="name">{t("platforms.sort.name")}</option>
           <option value="manufacturer">Fabricant</option>
-          <option value="year">Année</option>
+          <option value="year">{t("platforms.sort.year")}</option>
           <option value="count">{t("platforms.sort.count")}</option>
           <option value="files">Fichiers</option>
         </select>
         <button className="btn" onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))} title="Ordre">{sortDir === "asc" ? "▲" : "▼"}</button>
         <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--text-dim)", marginLeft: 12 }}>
           <input type="checkbox" checked={hideEmpty} onChange={(e) => setHideEmpty(e.target.checked)} />
-          Masquer les plateformes sans jeux
+          {t("platforms.hideEmpty")}
         </label>
         <button className="btn primary" onClick={handleScanAll} disabled={scanningAll} style={{ marginLeft: "auto" }}>
           {scanningAll ? <><span className="spinner" /> {t("platforms.scanning")}</> : t("platforms.scanAll")}
         </button>
         <button className="btn primary" onClick={handleCalculateAll} disabled={calculatingAll}>
-          {calculatingAll ? <><span className="spinner" /> Calcul en cours...</> : "Tout calculer"}
+          {calculatingAll ? <><span className="spinner" /> {t("platforms.calculating")}</> : t("platforms.calcAll")}
         </button>
         <div className="row" style={{ gap: 4 }}>
           <button className={`btn ${view === "cards" ? "primary" : ""}`} onClick={() => { setView("cards"); localStorage.setItem("retroverse.platforms.view", "cards"); }} title="Cartes">Cards</button>
@@ -306,7 +306,7 @@ export default function Platforms() {
                 style={{ fontSize: 11, padding: "4px 8px", width: "100%", justifyContent: "center", textAlign: "center" }}
                 onClick={(e) => { e.stopPropagation(); handleOpenFolder(p); }}
               >
-                Ouvrir le dossier
+                {t("platforms.openFolder")}
               </button>
               <button
                 className="btn"
@@ -322,7 +322,7 @@ export default function Platforms() {
                 disabled={hashingPlatform === p.id || p.id === "scummvm" || (unhashedCounts?.[p.id] ?? 0) === 0}
                 onClick={(e) => { e.stopPropagation(); handleHashPlatform(p); }}
               >
-                {hashingPlatform === p.id ? "…" : "Calculer les empreintes"}
+                {hashingPlatform === p.id ? "…" : t("preservation.computeHashes")}
               </button>
             </div>
           </div>
@@ -341,12 +341,12 @@ export default function Platforms() {
       <table className="table">
         <thead>
           <tr>
-              {cols.name && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("name")}>Nom {sortKey === "name" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
-              {cols.manufacturer && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("manufacturer")}>Fabricant {sortKey === "manufacturer" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
-              {cols.year && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("year")}>Année {sortKey === "year" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
-              {cols.games && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("count")}>Jeux {sortKey === "count" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
-              {cols.files && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("files")}>Fichiers {sortKey === "files" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
-              {cols.actions && <th>Actions</th>}
+              {cols.name && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("name")}>{t("platforms.sort.name")} {sortKey === "name" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
+              {cols.manufacturer && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("manufacturer")}>{t("platforms.sort.manufacturer")} {sortKey === "manufacturer" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
+              {cols.year && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("year")}>{t("platforms.sort.year")} {sortKey === "year" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
+              {cols.games && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("count")}>{t("platforms.gamesHeader")} {sortKey === "count" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
+              {cols.files && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("files")}>{t("platforms.filesHeader")} {sortKey === "files" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
+              {cols.actions && <th>{t("sources.table.actions")}</th>}
           </tr>
         </thead>
         <tbody>
@@ -360,9 +360,9 @@ export default function Platforms() {
               {cols.actions ? <td>
                 <div className="row" style={{ gap: 6 }}>
                   <button className="btn" style={{ fontSize: 11, padding: "4px 8px" }} disabled={(counts[p.id] ?? 0) === 0} onClick={() => navigate(`/library?platform=${p.id}`)}>{t("platforms.viewLibrary")}</button>
-                  <button className="btn" style={{ fontSize: 11, padding: "4px 8px" }} onClick={() => handleOpenFolder(p)}>Ouvrir le dossier</button>
+                  <button className="btn" style={{ fontSize: 11, padding: "4px 8px" }} onClick={() => handleOpenFolder(p)}>{t("platforms.openFolder")}</button>
                   <button className="btn" style={{ fontSize: 11, padding: "4px 8px" }} disabled={scanning === p.id} onClick={() => handleScanPlatform(p)}>{scanning === p.id ? t("platforms.scanning") : t("platforms.scan")}</button>
-                  <button className="btn" style={{ fontSize: 11, padding: "4px 8px" }} disabled={hashingPlatform === p.id || p.id === "scummvm" || (unhashedCounts?.[p.id] ?? 0) === 0} onClick={() => handleHashPlatform(p)}>{hashingPlatform === p.id ? "…" : "Calculer les empreintes"}</button>
+                  <button className="btn" style={{ fontSize: 11, padding: "4px 8px" }} disabled={hashingPlatform === p.id || p.id === "scummvm" || (unhashedCounts?.[p.id] ?? 0) === 0} onClick={() => handleHashPlatform(p)}>{hashingPlatform === p.id ? "…" : t("preservation.computeHashes")}</button>
                 </div>
               </td> : null}
             </tr>
@@ -371,7 +371,7 @@ export default function Platforms() {
       </table>
       </>
       )}
-        <p style={{ color: "var(--text-dim)", fontSize: 12, marginTop: 8 }}>{sortedPlatforms.length} plateforme(s)</p>
+        <p style={{ color: "var(--text-dim)", fontSize: 12, marginTop: 8 }}>{t("platforms.count", { n: sortedPlatforms.length })}</p>
     </>
   );
 }

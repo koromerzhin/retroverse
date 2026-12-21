@@ -5,7 +5,7 @@ import { SearchInput } from "../components";
 import { useI18n } from "../i18n";
 
 export default function Genres() {
-  const { lang } = useI18n();
+  const { t, lang } = useI18n();
   const qc = useQueryClient();
   const { data } = useQuery({ queryKey: ["genres-full"], queryFn: () => api.listGenresFull() });
   const [search, setSearch] = useState("");
@@ -27,10 +27,10 @@ export default function Genres() {
 
   return (
     <>
-      <h1 className="page-title">Genres</h1>
+      <h1 className="page-title">{t("nav.genres")}</h1>
       <div className="card" style={{ marginTop: 16 }}>
         <div className="row" style={{ gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
-          <SearchInput value={search} onChange={setSearch} placeholder="Rechercher…" maxWidth={240} />
+          <SearchInput value={search} onChange={setSearch} maxWidth={240} />
           <button className="btn" onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}>{sortDir === "asc" ? "▲" : "▼"}</button>
           <div className="row" style={{ gap: 4, marginLeft: "auto" }}>
             <button className={`btn ${view === "cards" ? "primary" : ""}`} onClick={() => { setView("cards"); localStorage.setItem("retroverse.genres.view", "cards"); }}>Cards</button>
@@ -41,14 +41,14 @@ export default function Genres() {
             try {
               const n = await api.syncGenres();
               qc.invalidateQueries({ queryKey: ["genres-full"] });
-              api.showNotification("RETROVERSE", `Genres synchronisés : ${n}`).catch(() => {});
+              api.showNotification("RETROVERSE", t("toast.genresSynced", { n })).catch(() => {});
             } catch (e) {
               api.showNotification("RETROVERSE", String(e)).catch(() => {});
             } finally {
               setSyncing(false);
             }
           }}>
-            {syncing ? "…" : "Synchroniser les genres (ScreenScraper)"}
+            {syncing ? "…" : t("genres.sync")}
           </button>
         </div>
         {view === "cards" ? (
@@ -63,7 +63,7 @@ export default function Genres() {
         ) : (
         <div style={{ maxHeight: 400, overflow: "auto", border: "1px solid var(--border)", borderRadius: 8 }}>
         <table className="table" style={{ width: "100%" }}>
-          <thead style={{ position: "sticky", top: 0, background: "var(--bg-2)", zIndex: 1 }}><tr><th style={{ cursor: "pointer" }} onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}>Nom {sortDir === "asc" ? "▲" : "▼"}</th><th>Parent</th></tr></thead>
+          <thead style={{ position: "sticky", top: 0, background: "var(--bg-2)", zIndex: 1 }}><tr><th style={{ cursor: "pointer" }} onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}>{t("common.name")} {sortDir === "asc" ? "▲" : "▼"}</th><th>{t("genres.parent")}</th></tr></thead>
           <tbody>
             {filtered.map((g: any) => {
               const isChild = !!g.parent_id;

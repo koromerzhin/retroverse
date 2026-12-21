@@ -22,9 +22,9 @@ export default function Stats() {
     <>
       <h1 className="page-title">{t("nav.stats")}</h1>
       <div className="card" style={{ marginTop: 16 }}>
-        <p style={{ color: "var(--text-dim)", fontSize: 13 }}>Jeux : {totalGames} · Fichiers : {totalFiles} · Plateformes : {rows.length}</p>
+        <p style={{ color: "var(--text-dim)", fontSize: 13 }}>{t("stats.total", { 0: totalGames, 1: totalFiles, 2: rows.length })}</p>
 
-        <h3 style={{ marginTop: 12 }}>Jeux par plateforme</h3>
+        <h3 style={{ marginTop: 12 }}>{t("stats.gamesByPlatform")}</h3>
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           {rows.slice(0, 15).map((r: any) => (
             <div key={r.name} style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -37,7 +37,7 @@ export default function Stats() {
           ))}
         </div>
 
-        <h3 style={{ marginTop: 16 }}>Détail par plateforme</h3>
+        <h3 style={{ marginTop: 16 }}>{t("stats.detail")}</h3>
         <table className="table">
           <thead><tr><th>{t("stats.platform")}</th><th>{t("stats.games")}</th><th>{t("stats.files")}</th><th>Ratio fichiers/jeu</th></tr></thead>
           <tbody>

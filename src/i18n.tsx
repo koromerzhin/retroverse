@@ -27,7 +27,7 @@ const DICTS: Record<Lang, any> = { fr, en, es, pt, de, it };
 interface Ctx {
   lang: Lang;
   setLang: (l: Lang) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, string | number>) => string;
 }
 
 const I18nContext = createContext<Ctx>({ lang: "en", setLang: () => {}, t: (k) => k });
@@ -58,9 +58,11 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem("retroverse.lang", l);
   };
 
-  const t = (key: string): string => {
+  const t = (key: string, params?: Record<string, string | number>): string => {
     const dict = DICTS[lang] || DICTS.en;
-    return (dict && dict[key]) || (DICTS.en && DICTS.en[key]) || key;
+    let s = (dict && dict[key]) || (DICTS.en && DICTS.en[key]) || key;
+    if (params) for (const k in params) s = s.replace(new RegExp(`\\{${k}\\}`, "g"), String(params[k]));
+    return s;
   };
 
   return <I18nContext.Provider value={{ lang, setLang, t }}>{children}</I18nContext.Provider>;

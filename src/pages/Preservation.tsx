@@ -18,7 +18,7 @@ export default function Preservation() {
     setHashing(true);
     try {
       const n = await api.computeHashes();
-      api.showNotification("RETROVERSE", `Empreintes calculées pour ${n} fichier(s).`).catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.hashesDoneFor", { n })).catch(() => {});
       qc.invalidateQueries({ queryKey: ["game"] });
     } catch (e: any) {
       api.showNotification("RETROVERSE", String(e)).catch(() => {});
@@ -33,7 +33,7 @@ export default function Preservation() {
     if (!dest) return;
     try {
       const p = await api.exportBackup(dest);
-      api.showNotification("RETROVERSE", `Sauvegarde exportée : ${p}`).catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.backupExported", { p })).catch(() => {});
     } catch (e: any) {
       api.showNotification("RETROVERSE", String(e)).catch(() => {});
     }
@@ -45,7 +45,7 @@ export default function Preservation() {
     if (typeof src !== "string") return;
     try {
       const n = await api.importBackup(src);
-      api.showNotification("RETROVERSE", `Import terminé : ${n} élément(s) ajouté(s).`).catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.importDone", { n })).catch(() => {});
       qc.invalidateQueries();
     } catch (e: any) {
       api.showNotification("RETROVERSE", String(e)).catch(() => {});
@@ -58,7 +58,7 @@ export default function Preservation() {
     if (typeof src !== "string") return;
     try {
       const n = await api.importDat(src);
-      api.showNotification("RETROVERSE", `DAT importé : ${n} entrée(s).`).catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.datImported", { n })).catch(() => {});
       qc.invalidateQueries();
     } catch (e: any) {
       api.showNotification("RETROVERSE", String(e)).catch(() => {});
@@ -69,7 +69,7 @@ export default function Preservation() {
     setVerifying(true);
     try {
       const n = await api.verifyLibrary();
-      api.showNotification("RETROVERSE", `Vérification terminée : ${n} jeu(x) vérifié(s).`).catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.verifyDone", { n })).catch(() => {});
       qc.invalidateQueries();
     } catch (e: any) {
       api.showNotification("RETROVERSE", String(e)).catch(() => {});
@@ -84,27 +84,27 @@ export default function Preservation() {
       <p className="page-sub">{t("preservation.subtitle")}</p>
 
       <div className="card">
-        <h3 style={{ marginTop: 0 }}>Tableau de bord de préservation</h3>
+        <h3 style={{ marginTop: 0 }}>{t("preservation.dashboard")}</h3>
         <p style={{ color: "var(--text-dim)", fontSize: 13 }}>
-          {(presSummary || []).map((p: any) => `${p[0]}: ${p[1]}`).join(" · ") || "Aucune vérification effectuée."}
+          {(presSummary || []).map((p: any) => `${p[0]}: ${p[1]}`).join(" · ") || t("preservation.noCheck")}
         </p>
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Intégrité</h3>
+        <h3 style={{ marginTop: 0 }}>{t("preservation.integrity")}</h3>
         <p style={{ color: "var(--text-dim)", fontSize: 13 }}>Calcule les empreintes SHA-256 des fichiers locaux.</p>
         <button className="btn primary" onClick={handleComputeHashes} disabled={hashing}>
-          {hashing ? <span className="spinner" /> : "Calculer les empreintes"}
+          {hashing ? <span className="spinner" /> : t("preservation.computeHashes")}
         </button>
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Vérification d'intégrité (DAT)</h3>
-        <p style={{ color: "var(--text-dim)", fontSize: 13 }}>Importez un fichier DAT (No-Intro/Redump) puis vérifiez la bibliothèque.</p>
+        <h3 style={{ marginTop: 0 }}>{t("preservation.datVerify")}</h3>
+        <p style={{ color: "var(--text-dim)", fontSize: 13 }}>{t("preservation.datDesc")}</p>
         <div className="row" style={{ gap: 8 }}>
-          <button className="btn" onClick={handleImportDat}>Importer un DAT</button>
+          <button className="btn" onClick={handleImportDat}>{t("preservation.importDat")}</button>
           <button className="btn primary" onClick={handleVerifyLibrary} disabled={verifying}>
-            {verifying ? <><span className="spinner" /> Vérification...</> : "Vérifier la bibliothèque"}
+            {verifying ? <><span className="spinner" /> {t("preservation.verifying")}</> : t("preservation.verifyLibrary")}
           </button>
         </div>
         <div style={{ marginTop: 12 }}>
@@ -114,11 +114,11 @@ export default function Preservation() {
             if (!dest) return;
             try {
               const n = await api.exportPreservationPack(dest);
-              api.showNotification("RETROVERSE", `Pack exporté : ${n} jeu(x).`).catch(() => {});
+              api.showNotification("RETROVERSE", t("toast.packExported", { n })).catch(() => {});
             } catch (e: any) {
               api.showNotification("RETROVERSE", String(e)).catch(() => {});
             }
-          }}>Exporter un pack de préservation</button>
+          }}>{t("preservation.exportPack")}</button>
         </div>
         <div style={{ marginTop: 8 }}>
           <button className="btn" onClick={async () => {
@@ -127,20 +127,20 @@ export default function Preservation() {
             if (typeof src !== "string") return;
             try {
               const n = await api.importPreservationPack(src);
-              api.showNotification("RETROVERSE", `Pack importé : ${n} jeu(x).`).catch(() => {});
+              api.showNotification("RETROVERSE", t("toast.packImported", { n })).catch(() => {});
               qc.invalidateQueries();
             } catch (e: any) {
               api.showNotification("RETROVERSE", String(e)).catch(() => {});
             }
-          }}>Importer un pack de préservation</button>
+          }}>{t("preservation.importPack")}</button>
         </div>
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
         <h3 style={{ marginTop: 0 }}>Sauvegarde / Restauration</h3>
         <div className="row">
-          <button className="btn primary" onClick={handleExport}>Exporter une sauvegarde</button>
-          <button className="btn" onClick={handleImport}>Importer une sauvegarde</button>
+          <button className="btn primary" onClick={handleExport}>{t("preservation.exportBackup")}</button>
+          <button className="btn" onClick={handleImport}>{t("preservation.importBackup")}</button>
         </div>
       </div>
 
@@ -152,11 +152,11 @@ export default function Preservation() {
           if (!dest) return;
           try {
             const n = await api.exportDat(dest);
-            api.showNotification("RETROVERSE", `DAT exporté : ${n} jeu(x).`).catch(() => {});
+            api.showNotification("RETROVERSE", t("toast.datExported", { n })).catch(() => {});
           } catch (e: any) {
             api.showNotification("RETROVERSE", String(e)).catch(() => {});
           }
-        }}>Exporter un DAT</button>
+        }}>{t("preservation.exportDat")}</button>
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
@@ -167,26 +167,26 @@ export default function Preservation() {
           if (!dest) return;
           try {
             const n = await api.exportHyperspin(dest);
-            api.showNotification("RETROVERSE", `XML HyperSpin exporté : ${n} jeu(x).`).catch(() => {});
+            api.showNotification("RETROVERSE", t("toast.xmlExported", { n })).catch(() => {});
           } catch (e: any) {
             api.showNotification("RETROVERSE", String(e)).catch(() => {});
           }
-        }}>Exporter un XML HyperSpin</button>
+        }}>{t("preservation.exportXml")}</button>
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
         <h3 style={{ marginTop: 0 }}>Nouveaux dumps</h3>
         <p style={{ color: "var(--text-dim)", fontSize: 13 }}>
-          Fichiers de la bibliothèque absents de tous les DAT importés (dumps inconnus / nouveaux) :
+          {t("preservation.unknownDumps")} :
           <strong style={{ marginLeft: 6 }}>{unknownDumps ?? 0}</strong>
         </p>
         <button className="btn" onClick={async () => {
           try {
             const n = await api.countUnknownDumps();
             qc.invalidateQueries({ queryKey: ["unknown-dumps"] });
-            api.showNotification("RETROVERSE", `${n} dump(s) inconnu(s).`).catch(() => {});
+            api.showNotification("RETROVERSE", t("toast.unknownDumpsShort", { n })).catch(() => {});
           } catch (e: any) { api.showNotification("RETROVERSE", String(e)).catch(() => {}); }
-        }}>Vérifier</button>
+        }}>{t("preservation.verify")}</button>
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
@@ -197,25 +197,25 @@ export default function Preservation() {
               {a.timestamp} — {a.action}{a.target_id ? ` (${a.target_id})` : ""}{a.details ? ` : ${a.details}` : ""}
             </div>
           ))}
-          {(!auditLog || auditLog.length === 0) && <p>Aucune entrée.</p>}
+          {(!auditLog || auditLog.length === 0) && <p>{t("preservation.noEntries")}</p>}
         </div>
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
         <h3 style={{ marginTop: 0 }}>Historique des transferts</h3>
         {(jobs || []).length === 0 ? (
-          <p style={{ color: "var(--text-muted)" }}>Aucun transfert.</p>
+          <p style={{ color: "var(--text-muted)" }}>{t("preservation.noTransfers")}</p>
         ) : (
           <table className="table">
             <thead>
-              <tr><th>Date</th><th>Statut</th><th>Octets</th><th>Erreur</th></tr>
+              <tr><th>{t("preservation.date")}</th><th>{t("preservation.status")}</th><th>{t("preservation.bytes")}</th><th>{t("preservation.error")}</th></tr>
             </thead>
             <tbody>
               {(jobs || []).map((j: any) => (
                 <tr key={j.id}>
                   <td>{new Date(j.created_at).toLocaleString()}</td>
                   <td><span className="badge">{j.status}</span></td>
-                  <td>{formatBytes(j.transferred_bytes)} / {formatBytes(j.total_bytes)}</td>
+                  <td>{formatBytes(j.transferred_bytes, { b: t("unit.byte"), kb: t("unit.kb"), mb: t("unit.mb"), gb: t("unit.gb") })} / {formatBytes(j.total_bytes, { b: t("unit.byte"), kb: t("unit.kb"), mb: t("unit.mb"), gb: t("unit.gb") })}</td>
                   <td style={{ fontSize: 12, color: "var(--danger)" }}>{j.error ?? "—"}</td>
                 </tr>
               ))}

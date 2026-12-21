@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../lib/api";
+import { useI18n } from "../i18n";
 import { SearchInput } from "../components";
 
 export default function Developers() {
+  const { t } = useI18n();
   const { data } = useQuery({ queryKey: ["developers-full"], queryFn: () => api.listDevelopersFull() });
   const [search, setSearch] = useState("");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
@@ -18,10 +20,10 @@ export default function Developers() {
 
   return (
     <>
-      <h1 className="page-title">Développeurs</h1>
+      <h1 className="page-title">{t("nav.developers")}</h1>
       <div className="card" style={{ marginTop: 16 }}>
         <div className="row" style={{ gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
-          <SearchInput value={search} onChange={setSearch} placeholder="Rechercher…" maxWidth={240} />
+          <SearchInput value={search} onChange={setSearch} maxWidth={240} />
           <button className="btn" onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}>{sortDir === "asc" ? "▲" : "▼"}</button>
           <div className="row" style={{ gap: 4, marginLeft: "auto" }}>
             <button className={`btn ${view === "cards" ? "primary" : ""}`} onClick={() => { setView("cards"); localStorage.setItem("retroverse.developers.view", "cards"); }}>Cards</button>
@@ -41,7 +43,7 @@ export default function Developers() {
           {filtered.map((d: any) => (
             <div className="card" key={d.id} style={{ padding: 12 }}>
               <div style={{ fontWeight: 600, marginBottom: 4 }}>{d.name}</div>
-              <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{d.game_count ?? 0} jeu(x)</div>
+              <div style={{ fontSize: 12, color: "var(--text-muted)" }}>{t("library.count", { n: d.game_count ?? 0 })}</div>
 
             </div>
           ))}
@@ -49,7 +51,7 @@ export default function Developers() {
         ) : (
         <div style={{ maxHeight: 400, overflow: "auto", border: "1px solid var(--border)", borderRadius: 8 }}>
         <table className="table" style={{ width: "100%" }}>
-          <thead style={{ position: "sticky", top: 0, background: "var(--bg-2)", zIndex: 1 }}><tr><th style={{ cursor: "pointer" }} onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}>Nom {sortDir === "asc" ? "▲" : "▼"}</th><th>Jeux</th></tr></thead>
+          <thead style={{ position: "sticky", top: 0, background: "var(--bg-2)", zIndex: 1 }}><tr><th style={{ cursor: "pointer" }} onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}>{t("common.name")} {sortDir === "asc" ? "▲" : "▼"}</th><th>{t("common.games")}</th></tr></thead>
           <tbody>
             {filtered.map((d: any) => (
               <tr key={d.id}>
@@ -61,7 +63,7 @@ export default function Developers() {
         </table>
         </div>
         )}
-        <p style={{ color: "var(--text-dim)", fontSize: 12, marginTop: 8 }}>{filtered.length} développeur(s)</p>
+        <p style={{ color: "var(--text-dim)", fontSize: 12, marginTop: 8 }}>{filtered.length} {t("developers.count")}</p>
       </div>
     </>
   );

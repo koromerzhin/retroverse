@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../lib/api";
+import { useI18n } from "../i18n";
 
 function coverOf(g: any): string | null {
   try {
@@ -16,6 +17,7 @@ function coverOf(g: any): string | null {
 }
 
 export default function Kiosk() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const [games, setGames] = useState<any[]>([]);
   const [idx, setIdx] = useState(0);
@@ -55,9 +57,9 @@ export default function Kiosk() {
 
   return (
     <div style={{ position: "fixed", inset: 0, background: "#000", color: "#fff", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", zIndex: 1000 }}>
-      <button onClick={() => navigate("/")} style={{ position: "absolute", top: 12, right: 12, background: "rgba(255,255,255,.15)", color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", cursor: "pointer" }}>✕ Quitter</button>
+      <button onClick={() => navigate("/")} style={{ position: "absolute", top: 12, right: 12, background: "rgba(255,255,255,.15)", color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", cursor: "pointer" }}>✕ {t("common.quit")}</button>
       {games.length === 0 ? (
-        <div style={{ opacity: .6 }}>Chargement…</div>
+        <div style={{ opacity: .6 }}>{t("common.loading")}</div>
       ) : (
         <>
           <div style={{ width: "60vw", maxWidth: 600, aspectRatio: "3/4", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 24 }}>
@@ -66,7 +68,7 @@ export default function Kiosk() {
           <h1 style={{ fontSize: 32, margin: 0, textAlign: "center" }}>{title}</h1>
           <p style={{ opacity: .7, marginTop: 8 }}>{platform}</p>
           <div style={{ position: "absolute", bottom: 16, fontSize: 12, opacity: .5 }}>
-            {idx + 1} / {games.length} · {playing ? "lecture" : "pause"} · Espace: pause · ←/→: naviguer · Échap: quitter
+            {idx + 1} / {games.length} · {playing ? t("kiosk.playing") : t("kiosk.paused")} · {t("kiosk.space")} · {t("kiosk.navigate")} · {t("kiosk.quit")}
           </div>
         </>
       )}

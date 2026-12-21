@@ -18,7 +18,7 @@ export default function Classifications() {
     try {
       const n: number = await api.syncClassifications();
       qc.invalidateQueries({ queryKey: ["classifications-full"] });
-      api.showNotification("RETROVERSE", `Synchronisation terminée : ${n} classification(s).`).catch(() => {});
+      api.showNotification("RETROVERSE", t("toast.classificationsSynced", { n })).catch(() => {});
     } catch (e) {
       api.showNotification("RETROVERSE", String(e)).catch(() => {});
     } finally {
@@ -39,7 +39,7 @@ export default function Classifications() {
       <h1 className="page-title">{t("nav.classifications")}</h1>
       <div className="card" style={{ marginTop: 16, maxHeight: 480, overflow: "auto" }}>
         <div className="row" style={{ gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
-          <SearchInput value={search} onChange={setSearch} placeholder="Rechercher…" maxWidth={240} />
+          <SearchInput value={search} onChange={setSearch} maxWidth={240} />
           <button className="btn" onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}>{sortDir === "asc" ? "▲" : "▼"}</button>
           <div className="row" style={{ gap: 4, marginLeft: "auto" }}>
             <button className={`btn ${view === "cards" ? "primary" : ""}`} onClick={() => { setView("cards"); localStorage.setItem("retroverse.classifications.view", "cards"); }}>Cards</button>
@@ -50,7 +50,7 @@ export default function Classifications() {
           </button>
         </div>
         {filtered.length === 0 ? (
-          <EmptyState icon="🏷️" message="Aucune classification." />
+          <EmptyState icon="🏷️" message={t("classifications.none")} />
         ) : view === "cards" ? (
         <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 12 }}>
           {filtered.map((c: any) => (
@@ -73,7 +73,7 @@ export default function Classifications() {
             <div key={sys} style={{ marginBottom: 12 }}>
               <h4 style={{ margin: "8px 0 4px", color: "var(--text-dim)", fontSize: 13 }}>{sys} ({items.length})</h4>
               <table className="table">
-                <thead style={{ position: "sticky", top: 0, background: "var(--bg-2)", zIndex: 1 }}><tr><th>Valeur</th><th>ID SS</th></tr></thead>
+                <thead style={{ position: "sticky", top: 0, background: "var(--bg-2)", zIndex: 1 }}><tr><th>{t("classifications.value")}</th><th>{t("classifications.idSs")}</th></tr></thead>
                 <tbody>
                   {items.map((c: any) => (
                     <tr key={c.id}>
