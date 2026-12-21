@@ -1,6 +1,9 @@
 {
   "app.title": "RETROVERSE",
   "nav.home": "Start",
+  "nav.library": "Bibliothek",
+  "nav.genres": "Genres",
+  "nav.kiosk": "Kiosk",
   "nav.platforms": "Plattformen",
   "nav.discovery": "Entdeckung",
   "nav.preservation": "Erhaltung",
