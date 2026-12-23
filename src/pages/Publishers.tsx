@@ -24,7 +24,7 @@ export default function Publishers() {
       <div className="card" style={{ marginTop: 16 }}>
         <div className="row" style={{ gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
           <SearchInput value={search} onChange={setSearch} maxWidth={240} />
-          <button className="btn" onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}>{sortDir === "asc" ? "▲" : "▼"}</button>
+          <button className="btn" aria-label="Sort" onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}>{sortDir === "asc" ? "▲" : "▼"}</button>
           <div className="row" style={{ gap: 4, marginLeft: "auto" }}>
             <button className={`btn ${view === "cards" ? "primary" : ""}`} onClick={() => { setView("cards"); localStorage.setItem("retroverse.publishers.view", "cards"); }}>Cards</button>
             <button className={`btn ${view === "list" ? "primary" : ""}`} onClick={() => { setView("list"); localStorage.setItem("retroverse.publishers.view", "list"); }}>Liste</button>
