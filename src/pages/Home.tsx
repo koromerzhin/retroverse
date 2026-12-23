@@ -57,7 +57,7 @@ export default function Home() {
               }
             } catch {}
             return (
-            <div className="game-card" key={e.game.id} onClick={() => navigate(`/game/${e.game.id}`)}>
+            <div className="game-card" key={e.game.id} role="button" tabIndex={0} onClick={() => navigate(`/game/${e.game.id}`)} onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); navigate(`/game/${e.game.id}`); } }}>
               <div className="cover">{cover ? <img src={cover} alt="" style={{ width: "100%", height: "100%", objectFit: "contain", borderRadius: 8 }} loading="lazy" /> : "🎮"}</div>
               <div className="info">
                 <div className="title">{e.game.title}</div>
