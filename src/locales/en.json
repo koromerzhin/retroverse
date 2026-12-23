@@ -411,6 +411,7 @@
   "sources.destFolder": "Destination folder",
   "sources.allPlatforms": "All platforms ({n})",
   "stats.gamesByPlatform": "Games by platform",
+  "stats.ratio": "Files per game",
   "scan.progress": "Progress: {scanned} / {total} file(s){pct}",
   "common.status": "Status",
   "common.game": "Game",

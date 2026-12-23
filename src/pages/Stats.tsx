@@ -39,7 +39,7 @@ export default function Stats() {
 
         <h3 style={{ marginTop: 16 }}>{t("stats.detail")}</h3>
         <table className="table">
-          <thead><tr><th>{t("stats.platform")}</th><th>{t("stats.games")}</th><th>{t("stats.files")}</th><th>Ratio fichiers/jeu</th></tr></thead>
+          <thead><tr><th>{t("stats.platform")}</th><th>{t("stats.games")}</th><th>{t("stats.files")}</th><th>{t("stats.ratio")}</th></tr></thead>
           <tbody>
             {rows.map((r: any) => (
               <tr key={r.name}>
