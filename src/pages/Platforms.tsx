@@ -341,11 +341,11 @@ export default function Platforms() {
       <table className="table">
         <thead>
           <tr>
-              {cols.name && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("name")}>{t("platforms.sort.name")} {sortKey === "name" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
-              {cols.manufacturer && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("manufacturer")}>{t("platforms.sort.manufacturer")} {sortKey === "manufacturer" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
-              {cols.year && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("year")}>{t("platforms.sort.year")} {sortKey === "year" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
-              {cols.games && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("count")}>{t("platforms.gamesHeader")} {sortKey === "count" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
-              {cols.files && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("files")}>{t("platforms.filesHeader")} {sortKey === "files" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
+              {cols.name && <th style={{ cursor: "pointer" }} tabIndex={0} onClick={() => toggleSort("name")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSort("name"); } }}>{t("platforms.sort.name")} {sortKey === "name" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
+              {cols.manufacturer && <th style={{ cursor: "pointer" }} tabIndex={0} onClick={() => toggleSort("manufacturer")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSort("manufacturer"); } }}>{t("platforms.sort.manufacturer")} {sortKey === "manufacturer" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
+              {cols.year && <th style={{ cursor: "pointer" }} tabIndex={0} onClick={() => toggleSort("year")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSort("year"); } }}>{t("platforms.sort.year")} {sortKey === "year" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
+              {cols.games && <th style={{ cursor: "pointer" }} tabIndex={0} onClick={() => toggleSort("count")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSort("count"); } }}>{t("platforms.gamesHeader")} {sortKey === "count" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
+              {cols.files && <th style={{ cursor: "pointer" }} tabIndex={0} onClick={() => toggleSort("files")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSort("files"); } }}>{t("platforms.filesHeader")} {sortKey === "files" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
               {cols.actions && <th>{t("sources.table.actions")}</th>}
           </tr>
         </thead>
