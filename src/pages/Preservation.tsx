@@ -92,7 +92,7 @@ export default function Preservation() {
 
       <div className="card" style={{ marginTop: 16 }}>
         <h3 style={{ marginTop: 0 }}>{t("preservation.integrity")}</h3>
-        <p style={{ color: "var(--text-dim)", fontSize: 13 }}>Calcule les empreintes SHA-256 des fichiers locaux.</p>
+        <p style={{ color: "var(--text-dim)", fontSize: 13 }}>{t("preservation.integrity.desc")}</p>
         <button className="btn primary" onClick={handleComputeHashes} disabled={hashing}>
           {hashing ? <span className="spinner" /> : t("preservation.computeHashes")}
         </button>
