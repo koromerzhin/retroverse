@@ -33,7 +33,7 @@ export default function Publishers() {
         <div className="row" style={{ gap: 8, marginBottom: 8, flexWrap: "wrap", fontSize: 12, color: "var(--text-dim)" }}>
           {Object.keys(cols).map((c) => (
             <label key={c} style={{ display: "flex", alignItems: "center", gap: 4 }}>
-              <input type="checkbox" checked={cols[c]} onChange={(e) => setCols({ ...cols, [c]: e.target.checked })} />
+              <input type="checkbox" aria-label={c} checked={cols[c]} onChange={(e) => setCols({ ...cols, [c]: e.target.checked })} />
               {c}
             </label>
           ))}
