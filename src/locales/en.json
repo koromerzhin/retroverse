@@ -58,6 +58,8 @@
   "sources.remote.hint": "Steam Deck example: host 192.168.x.x, user deck, key ~/.ssh/id_ed25519, path /home/deck/Emulation/roms/",
   "sources.table.name": "Name",
   "sources.table.type": "Type",
+  "sources.kind.local": "Local",
+  "sources.kind.remote": "Remote",
   "sources.table.path": "Path",
   "sources.table.lastScan": "Last scan",
   "sources.table.actions": "Actions",

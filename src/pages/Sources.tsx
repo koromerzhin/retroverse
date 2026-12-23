@@ -153,9 +153,9 @@ export default function Sources() {
         }
       } else {
         if (dialogType === "local") {
-          await api.addSource(localName.trim() || "Source locale", localPath);
+          await api.addSource(localName.trim() || t("sources.kind.local"), localPath);
         } else {
-          await api.addRemoteSource(rName.trim() || "Source distante", rHost.trim(), Number(rPort) || 22, rUser.trim(), rKey.trim(), rPath.trim());
+          await api.addRemoteSource(rName.trim() || t("sources.kind.remote"), rHost.trim(), Number(rPort) || 22, rUser.trim(), rKey.trim(), rPath.trim());
         }
       }
       qc.invalidateQueries({ queryKey: ["sources"] });
@@ -244,7 +244,7 @@ export default function Sources() {
         <div className="card" style={{ marginBottom: 16, background: "var(--bg-3)" }}>
           <span style={{ fontSize: 13, color: "var(--text-dim)" }}>Source active : </span>
           <strong>{active.name}</strong>
-          <span className="badge" style={{ marginLeft: 8 }}>{active.kind === "remote" ? "Distant" : "Local"}</span>
+          <span className="badge" style={{ marginLeft: 8 }}>{active.kind === "remote" ? t("sources.kind.remote") : t("sources.kind.local")}</span>
           <span style={{ marginLeft: 8, fontFamily: "monospace", fontSize: 12, color: "var(--text-muted)" }}>{active.kind === "remote" ? active.remote_path : active.path}</span>
         </div>
       )}
@@ -285,7 +285,7 @@ export default function Sources() {
                     )}
                   </td>
                   <td>{s.name}</td>
-                  <td><span className="badge">{s.kind === "remote" ? "Distant" : "Local"}</span></td>
+                  <td><span className="badge">{s.kind === "remote" ? t("sources.kind.remote") : t("sources.kind.local")}</span></td>
                   <td style={{ fontFamily: "monospace", fontSize: 12 }}>{s.kind === "remote" ? s.remote_path : s.path}</td>
                   <td>
                     <div className="row" style={{ gap: 6 }}>
