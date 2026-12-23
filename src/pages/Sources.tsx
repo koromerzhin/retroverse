@@ -303,7 +303,7 @@ export default function Sources() {
       )}
 
       {dialogOpen && (
-        <div className="modal-backdrop" onClick={() => setDialogOpen(false)}>
+        <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => setDialogOpen(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 520 }}>
             <h3 style={{ marginTop: 0 }}>{editing ? t("sources.editSource") : t("sources.addSource")}</h3>
 
@@ -402,7 +402,7 @@ export default function Sources() {
         </div>
       )}
       {glSource && (
-        <div className="modal-backdrop" onClick={() => (glBusy ? undefined : setGlSource(null))}>
+        <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => (glBusy ? undefined : setGlSource(null))}>
           <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560 }}>
             <h3 style={{ marginTop: 0 }}>{t("sources.generateTitle")}</h3>
             <p style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 0 }}>

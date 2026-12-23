@@ -70,7 +70,7 @@ export default function Settings() {
       </div>
 
       {confirmAction && (
-        <div className="modal-backdrop" onClick={() => setConfirmAction(null)}>
+        <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => setConfirmAction(null)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <h3 style={{ marginTop: 0 }}>{t("common.confirmation")}</h3>
             <p style={{ color: "var(--text-dim)", fontSize: 13 }}>

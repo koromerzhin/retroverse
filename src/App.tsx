@@ -247,7 +247,7 @@ export default function App() {
         </div>
       )}
       {scanDetails && scanProgress && (
-        <div className="modal-backdrop" onClick={() => setScanDetails(false)}>
+        <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => setScanDetails(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <h3 style={{ marginTop: 0 }}>{t("scan.details")}</h3>
             <p style={{ fontSize: 13, color: "var(--text-dim)" }}>
@@ -308,7 +308,7 @@ export default function App() {
         </div>
       )}
       {hashDetails && hashProgress && (
-        <div className="modal-backdrop" onClick={() => setHashDetails(false)}>
+        <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => setHashDetails(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <h3 style={{ marginTop: 0 }}>{t("hash.details")}</h3>
             <p style={{ fontSize: 13, color: "var(--text-dim)" }}>
@@ -364,7 +364,7 @@ export default function App() {
           </div>
         </div>
       )}
-      {!isKiosk && <button className="btn hamburger" onClick={() => setSidebarOpen((v) => !v)} style={{ position: "fixed", top: 8, left: 8, zIndex: 301 }}>☰</button>}
+      {!isKiosk && <button className="btn hamburger" aria-label="Menu" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen((v) => !v)} style={{ position: "fixed", top: 8, left: 8, zIndex: 301 }}>☰</button>}
       {!isKiosk && <aside className={"sidebar" + (sidebarOpen ? " open" : "")}>
         <div className="brand">
           <div className="logo"><img src="/favicon.png" alt="RETROVERSE" style={{ width: "100%", height: "100%", objectFit: "contain", borderRadius: 10 }} /></div>
