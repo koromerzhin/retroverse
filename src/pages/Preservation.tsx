@@ -137,7 +137,7 @@ export default function Preservation() {
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Sauvegarde / Restauration</h3>
+        <h3 style={{ marginTop: 0 }}>{t("preservation.backup")}</h3>
         <div className="row">
           <button className="btn primary" onClick={handleExport}>{t("preservation.exportBackup")}</button>
           <button className="btn" onClick={handleImport}>{t("preservation.importBackup")}</button>
@@ -145,7 +145,7 @@ export default function Preservation() {
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Export DAT</h3>
+        <h3 style={{ marginTop: 0 }}>{t("preservation.exportDatTitle")}</h3>
         <button className="btn" onClick={async () => {
           const { save } = await import("@tauri-apps/plugin-dialog");
           const dest = await save({ defaultPath: "retroverse-export.dat" });
@@ -160,7 +160,7 @@ export default function Preservation() {
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Export HyperSpin (XML)</h3>
+        <h3 style={{ marginTop: 0 }}>{t("preservation.exportHyperspinTitle")}</h3>
         <button className="btn" onClick={async () => {
           const { save } = await import("@tauri-apps/plugin-dialog");
           const dest = await save({ defaultPath: "retroverse-export.xml" });
@@ -175,7 +175,7 @@ export default function Preservation() {
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Nouveaux dumps</h3>
+        <h3 style={{ marginTop: 0 }}>{t("preservation.newDumps")}</h3>
         <p style={{ color: "var(--text-dim)", fontSize: 13 }}>
           {t("preservation.unknownDumps")} :
           <strong style={{ marginLeft: 6 }}>{unknownDumps ?? 0}</strong>
@@ -190,7 +190,7 @@ export default function Preservation() {
       </div>
 
       <div className="card" style={{ marginTop: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Journal d'audit</h3>
+        <h3 style={{ marginTop: 0 }}>{t("preservation.auditLog")}</h3>
         <div style={{ maxHeight: 240, overflow: "auto", fontSize: 12, color: "var(--text-muted)", fontFamily: "monospace" }}>
           {(auditLog || []).map((a: any) => (
             <div key={a.id} style={{ marginBottom: 4 }}>
