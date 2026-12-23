@@ -567,11 +567,54 @@ pub fn is_game_eligible(state: State<AppState>, game_id: String) -> Result<bool>
 pub async fn enrich_all_eligible(
     state: State<'_, AppState>,
     app: tauri::AppHandle,
+    platform: Option<String>,
+    search: Option<String>,
+    developer: Option<String>,
+    publisher: Option<String>,
+    missing_hash: Option<bool>,
 ) -> Result<usize> {
     use tauri::Emitter;
     let game_ids: Vec<String> = {
         let conn = state.db.lock().unwrap();
-        let mut stmt = conn.prepare("SELECT id FROM games")?;
+        let mut where_clauses: Vec<String> = Vec::new();
+        if let Some(plat) = &platform {
+            where_clauses.push(format!("g.platform_id = '{}'", plat.replace('\'', "''")));
+        }
+        if let Some(q) = &search
+            && !q.trim().is_empty()
+        {
+            where_clauses.push(format!(
+                "LOWER(g.title) LIKE '%{}%'",
+                q.to_lowercase().replace('\'', "''").replace('%', "\\%")
+            ));
+        }
+        if let Some(dev) = &developer {
+            where_clauses.push(format!(
+                "EXISTS (SELECT 1 FROM metadata_records m WHERE m.game_id = g.id AND m.field = 'developer' AND m.value = '{}')",
+                dev.replace('\'', "''")
+            ));
+        }
+        if let Some(publ) = &publisher {
+            where_clauses.push(format!(
+                "EXISTS (SELECT 1 FROM metadata_records m WHERE m.game_id = g.id AND m.field = 'publisher' AND m.value = '{}')",
+                publ.replace('\'', "''")
+            ));
+        }
+        if missing_hash == Some(true) {
+            where_clauses.push(
+                "EXISTS (SELECT 1 FROM game_files gf2 JOIN game_file_links l2 ON l2.file_id=gf2.id WHERE l2.game_id=g.id AND gf2.extension != 'iso' AND (gf2.hash IS NULL OR gf2.crc32 IS NULL OR gf2.md5 IS NULL OR gf2.sha1 IS NULL OR gf2.sha512 IS NULL OR ((gf2.extension='zip' OR gf2.extension='7z') AND gf2.archive_hash IS NULL)))".to_string(),
+            );
+            where_clauses.push(
+                "EXISTS (SELECT 1 FROM game_files gf3 JOIN game_file_links l3 ON l3.file_id=gf3.id WHERE l3.game_id=g.id AND gf3.extension != 'scummvm')".to_string(),
+            );
+        }
+        let where_sql = if where_clauses.is_empty() {
+            String::new()
+        } else {
+            format!(" WHERE {}", where_clauses.join(" AND "))
+        };
+        let sql = format!("SELECT id FROM games g{}", where_sql);
+        let mut stmt = conn.prepare(&sql)?;
         let rows = stmt.query_map([], |r| r.get(0))?;
         rows.filter_map(|r| r.ok()).collect()
     };
