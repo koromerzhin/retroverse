@@ -146,11 +146,11 @@ export default function GameDetail() {
       <p className="page-sub">{data.platform?.name ?? t("gameDetail.unknownPlatform")}</p>
 
       <div className="row" role="tablist" style={{ marginBottom: 16, gap: 8 }}>
-        <button role="tab" aria-selected={tab === "info"} className={`btn ${tab === "info" ? "primary" : ""}`} onClick={() => setTab("info")}>Informations</button>
-        <button role="tab" aria-selected={tab === "files"} className={`btn ${tab === "files" ? "primary" : ""}`} onClick={() => setTab("files")}>Fichiers</button>
+        <button role="tab" aria-selected={tab === "info"} className={`btn ${tab === "info" ? "primary" : ""}`} onClick={() => setTab("info")}>{t("gameDetail.info")}</button>
+        <button role="tab" aria-selected={tab === "files"} className={`btn ${tab === "files" ? "primary" : ""}`} onClick={() => setTab("files")}>{t("gameDetail.files")}</button>
         <button role="tab" aria-selected={tab === "hashes"} className={`btn ${tab === "hashes" ? "primary" : ""}`} onClick={() => setTab("hashes")}>{t("gameDetail.hashes")}</button>
         <button role="tab" aria-selected={tab === "media"} className={`btn ${tab === "media" ? "primary" : ""}`} onClick={() => setTab("media")}>{t("game.media")}</button>
-        <button role="tab" aria-selected={tab === "versions"} className={`btn ${tab === "versions" ? "primary" : ""}`} onClick={() => setTab("versions")}>Versions</button>
+        <button role="tab" aria-selected={tab === "versions"} className={`btn ${tab === "versions" ? "primary" : ""}`} onClick={() => setTab("versions")}>{t("game.versions")}</button>
         <button role="tab" aria-selected={tab === "achievements"} className={`btn ${tab === "achievements" ? "primary" : ""}`} onClick={() => setTab("achievements")}>{t("game.achievements")}</button>
       </div>
 
