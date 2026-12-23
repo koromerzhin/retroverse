@@ -556,7 +556,7 @@ pub fn is_game_eligible(state: State<AppState>, game_id: String) -> Result<bool>
         return Ok(false);
     }
     let unhashed: i64 = conn.query_row(
-        "SELECT COUNT(*) FROM game_files gf JOIN game_file_links l ON l.file_id=gf.id WHERE l.game_id=?1 AND (gf.hash IS NULL OR gf.crc32 IS NULL OR gf.md5 IS NULL OR gf.sha1 IS NULL OR gf.sha512 IS NULL OR ((gf.extension='zip' OR gf.extension='7z') AND gf.archive_hash IS NULL))",
+        "SELECT COUNT(*) FROM game_files gf JOIN game_file_links l ON l.file_id=gf.id WHERE l.game_id=?1 AND gf.extension != 'iso' AND (gf.hash IS NULL OR gf.crc32 IS NULL OR gf.md5 IS NULL OR gf.sha1 IS NULL OR gf.sha512 IS NULL OR ((gf.extension='zip' OR gf.extension='7z') AND gf.archive_hash IS NULL))",
         [game_id],
         |r| r.get(0),
     ).unwrap_or(0);
@@ -581,7 +581,7 @@ pub async fn enrich_all_eligible(
     for gid in &game_ids {
         let conn = state.db.lock().unwrap();
         let total: i64 = conn.query_row("SELECT COUNT(*) FROM game_files gf JOIN game_file_links l ON l.file_id=gf.id WHERE l.game_id=?1", [gid.clone()], |r| r.get(0)).unwrap_or(0);
-        let unhashed: i64 = conn.query_row("SELECT COUNT(*) FROM game_files gf JOIN game_file_links l ON l.file_id=gf.id WHERE l.game_id=?1 AND (gf.hash IS NULL OR gf.crc32 IS NULL OR gf.md5 IS NULL OR gf.sha1 IS NULL OR gf.sha512 IS NULL OR ((gf.extension='zip' OR gf.extension='7z') AND gf.archive_hash IS NULL))", [gid.clone()], |r| r.get(0)).unwrap_or(0);
+        let unhashed: i64 = conn.query_row("SELECT COUNT(*) FROM game_files gf JOIN game_file_links l ON l.file_id=gf.id WHERE l.game_id=?1 AND gf.extension != 'iso' AND (gf.hash IS NULL OR gf.crc32 IS NULL OR gf.md5 IS NULL OR gf.sha1 IS NULL OR gf.sha512 IS NULL OR ((gf.extension='zip' OR gf.extension='7z') AND gf.archive_hash IS NULL))", [gid.clone()], |r| r.get(0)).unwrap_or(0);
         if total > 0 && unhashed == 0 {
             eligible.push(gid.clone());
         } else {

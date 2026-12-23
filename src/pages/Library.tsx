@@ -101,8 +101,8 @@ export default function Library() {
   const games = result?.items ?? [];
   const total = result?.total ?? 0;
   const hasNoResult = (id: string) => (noResultIds || []).includes(id);
-  const isEligible = (e: LibraryEntry) => (e.files || []).length > 0 && !(e.files || []).some((f: any) => !f.hash || !f.sha512 || ((f.extension === "zip" || f.extension === "7z") && !f.archive_hash));
-  const needsHash = (e: LibraryEntry) => (e.files || []).some((f: any) => !f.hash || !f.sha512 || ((f.extension === "zip" || f.extension === "7z") && !f.archive_hash)) && !(e.files || []).every((f: any) => f.extension === "scummvm");
+  const isEligible = (e: LibraryEntry) => (e.files || []).length > 0 && !(e.files || []).some((f: any) => f.extension !== "iso" && (!f.hash || !f.sha512 || ((f.extension === "zip" || f.extension === "7z") && !f.archive_hash)));
+  const needsHash = (e: LibraryEntry) => (e.files || []).some((f: any) => f.extension !== "iso" && (!f.hash || !f.sha512 || ((f.extension === "zip" || f.extension === "7z") && !f.archive_hash))) && !(e.files || []).every((f: any) => f.extension === "scummvm" || f.extension === "iso");
   const sortedGames = useMemo(() => [...games].filter((e) => {
     if (onlyNoMeta && e.game.metadata_json) return false;
     if (onlyFavorites && !(favorites || []).includes(e.game.id)) return false;
