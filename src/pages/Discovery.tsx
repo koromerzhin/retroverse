@@ -39,7 +39,7 @@ export default function Discovery() {
         ) : (
           (duplicates || []).map((d: any, i: number) => (
             <div key={i} style={{ marginBottom: 10 }}>
-              <strong>{d.title}</strong> — {d.games.length} exemplaires
+              <strong>{d.title}</strong> — {d.games.length} {t("discovery.copies")}
               <ul style={{ margin: "4px 0", paddingLeft: 20, fontSize: 13, color: "var(--text-dim)" }}>
                 {d.games.map((g: any) => <li key={g[0]}>{g[1]} ({g[0].slice(0,8)})</li>)}
               </ul>
@@ -51,7 +51,7 @@ export default function Discovery() {
       <div className="card" style={{ marginTop: 16 }}>
         <h3 style={{ marginTop: 0 }}>{t("discovery.collections")}</h3>
         <div className="row" style={{ marginBottom: 12, gap: 8 }}>
-          <input className="input" placeholder={t("discovery.newCollection")} value={collName} onChange={(e) => setCollName(e.target.value)} style={{ maxWidth: 260 }} />
+          <input className="input" aria-label={t("discovery.newCollection")} placeholder={t("discovery.newCollection")} value={collName} onChange={(e) => setCollName(e.target.value)} style={{ maxWidth: 260 }} />
           <button className="btn primary" onClick={() => createMut.mutate()} disabled={!collName.trim() || createMut.isPending}>{t("discovery.create")}</button>
         </div>
         {(collections || []).length === 0 ? (
