@@ -363,16 +363,16 @@ export default function Sources() {
                   <input className="input" placeholder="sftp://user@host:port/chemin" onChange={(e) => editParseUrl(e.target.value)} />
                 </div>
                 <div style={{ marginTop: 8 }}>
-                  <label style={{ fontSize: 12, color: "var(--text-muted)" }}>{t("sources.host")}</label>
-                  <input className="input" value={editing ? editHost : rHost} onChange={(e) => editing ? setEditHost(e.target.value) : setRHost(e.target.value)} />
+                  <label htmlFor="src-host" style={{ fontSize: 12, color: "var(--text-muted)" }}>{t("sources.host")}</label>
+                  <input id="src-host" className="input" value={editing ? editHost : rHost} onChange={(e) => editing ? setEditHost(e.target.value) : setRHost(e.target.value)} />
                 </div>
                 <div style={{ marginTop: 8 }}>
                   <label style={{ fontSize: 12, color: "var(--text-muted)" }}>Port SSH</label>
                   <input className="input" value={editing ? editPort : rPort} onChange={(e) => editing ? setEditPort(e.target.value) : setRPort(e.target.value)} />
                 </div>
                 <div style={{ marginTop: 8 }}>
-                  <label style={{ fontSize: 12, color: "var(--text-muted)" }}>Utilisateur</label>
-                  <input className="input" value={editing ? editUser : rUser} onChange={(e) => editing ? setEditUser(e.target.value) : setRUser(e.target.value)} />
+                  <label htmlFor="src-user" style={{ fontSize: 12, color: "var(--text-muted)" }}>Utilisateur</label>
+                  <input id="src-user" className="input" value={editing ? editUser : rUser} onChange={(e) => editing ? setEditUser(e.target.value) : setRUser(e.target.value)} />
                 </div>
                 <div style={{ marginTop: 8 }}>
                   <label style={{ fontSize: 12, color: "var(--text-muted)" }}>{t("sources.sshKey")}</label>
