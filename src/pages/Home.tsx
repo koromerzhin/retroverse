@@ -33,7 +33,7 @@ export default function Home() {
       </div>
 
       <div className="card" style={{ marginTop: 20, marginBottom: 20 }}>
-        <h3 style={{ marginTop: 0 }}>Actions rapides</h3>
+        <h3 style={{ marginTop: 0 }}>{t("home.quickActions")}</h3>
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
           <button className="btn primary" onClick={() => navigate("/platforms")}>{t("home.scanPlatforms")}</button>
           <button className="btn primary" onClick={() => navigate("/library")}>{t("home.browse")}</button>
