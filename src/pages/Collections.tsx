@@ -23,7 +23,7 @@ export default function Collections() {
       <h1 className="page-title">{t("nav.collections")}</h1>
       <div className="card" style={{ marginTop: 16 }}>
         <div className="row" style={{ gap: 8, marginBottom: 12 }}>
-          <input className="input" placeholder={t("collections.new")} value={name} onChange={(e) => setName(e.target.value)} style={{ maxWidth: 240 }} />
+          <input className="input" aria-label={t("collections.new")} placeholder={t("collections.new")} value={name} onChange={(e) => setName(e.target.value)} style={{ maxWidth: 240 }} />
           <button className="btn primary" onClick={create}>{t("collections.create")}</button>
         </div>
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
