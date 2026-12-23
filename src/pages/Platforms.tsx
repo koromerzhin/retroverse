@@ -162,7 +162,7 @@ export default function Platforms() {
       api.showNotification("RETROVERSE", t("toast.hashesDoneForPlatform", { n: formatNumber(n), name: p.name })).catch(() => {});
       qc.invalidateQueries({ queryKey: ["unhashed-counts"] });
     } catch (e: any) {
-      api.showNotification("RETROVERSE", `Erreur : ${e}`).catch(() => {});
+      api.showNotification("RETROVERSE", `${t("common.errors")} : ${e}`).catch(() => {});
     } finally {
       setHashingPlatform(null);
     }
