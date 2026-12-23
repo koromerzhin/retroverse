@@ -280,7 +280,8 @@ export default function GameDetail() {
               qc.invalidateQueries({ queryKey: ["ss-no-result"] });
               api.showNotification("RETROVERSE", t("toast.metadataDone")).catch(() => {});
             } catch (e) {
-              api.showNotification("RETROVERSE", String(e)).catch(() => {});
+              const msg = String(e).toLowerCase().includes("not found") ? t("game.noResultSS") : String(e);
+              api.showNotification("RETROVERSE", msg).catch(() => {});
             } finally {
               setSearchingSS(false);
             }

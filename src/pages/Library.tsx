@@ -457,7 +457,7 @@ export default function Library() {
                   </button>
                 )}
                 {isEligible(e) && !hasNoResult(e.game.id) && (
-                  <button className="btn primary" style={{ fontSize: 11, padding: "2px 8px", marginTop: 6, marginLeft: 4 }} onClick={(ev) => { ev.stopPropagation(); api.enrichGame(e.game.id, "screenscraper").then(() => { qc.invalidateQueries({ queryKey: ["games"] }); qc.invalidateQueries({ queryKey: ["ss-no-result"] }); api.showNotification("RETROVERSE", t("toast.metadataDone")).catch(() => {}); }).catch((err) => { qc.invalidateQueries({ queryKey: ["ss-no-result"] }); api.showNotification("RETROVERSE", String(err)).catch(() => {}); }); }}>
+                  <button className="btn primary" style={{ fontSize: 11, padding: "2px 8px", marginTop: 6, marginLeft: 4 }} onClick={(ev) => { ev.stopPropagation(); api.enrichGame(e.game.id, "screenscraper").then(() => { qc.invalidateQueries({ queryKey: ["games"] }); qc.invalidateQueries({ queryKey: ["ss-no-result"] }); api.showNotification("RETROVERSE", t("toast.metadataDone")).catch(() => {}); }).catch((err) => { qc.invalidateQueries({ queryKey: ["ss-no-result"] }); const msg = String(err).toLowerCase().includes("not found") ? t("game.noResultSS") : String(err); api.showNotification("RETROVERSE", msg).catch(() => {}); }); }}>
                     {t("common.searchBtn")}
                   </button>
                 )}
@@ -502,7 +502,7 @@ export default function Library() {
                       </button>
                     ) : "✓"}
                     {isEligible(e) && !hasNoResult(e.game.id) && (
-                      <button className="btn primary" style={{ fontSize: 11, padding: "2px 8px", marginLeft: 4 }} onClick={() => { api.enrichGame(e.game.id, "screenscraper").then(() => { qc.invalidateQueries({ queryKey: ["games"] }); qc.invalidateQueries({ queryKey: ["ss-no-result"] }); api.showNotification("RETROVERSE", t("toast.metadataDone")).catch(() => {}); }).catch((err) => { qc.invalidateQueries({ queryKey: ["ss-no-result"] }); api.showNotification("RETROVERSE", String(err)).catch(() => {}); }); }}>
+                      <button className="btn primary" style={{ fontSize: 11, padding: "2px 8px", marginLeft: 4 }} onClick={() => { api.enrichGame(e.game.id, "screenscraper").then(() => { qc.invalidateQueries({ queryKey: ["games"] }); qc.invalidateQueries({ queryKey: ["ss-no-result"] }); api.showNotification("RETROVERSE", t("toast.metadataDone")).catch(() => {}); }).catch((err) => { qc.invalidateQueries({ queryKey: ["ss-no-result"] }); const msg = String(err).toLowerCase().includes("not found") ? t("game.noResultSS") : String(err); api.showNotification("RETROVERSE", msg).catch(() => {}); }); }}>
                         {t("common.searchBtn")}
                       </button>
                     )}
