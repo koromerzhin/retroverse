@@ -89,7 +89,7 @@ export default function Settings() {
       <div className="card" style={{ marginTop: 16 }}>
         <h3 style={{ marginTop: 0 }}>{t("settings.theme")}</h3>
         <p style={{ color: "var(--text-dim)", fontSize: 13 }}>{t("settings.theme.desc")}</p>
-        <select className="select" style={{ maxWidth: 260 }} value={theme} onChange={(e) => setTheme(e.target.value as any)}>
+        <select className="select" style={{ maxWidth: 260 }} aria-label={t("settings.theme")} value={theme} onChange={(e) => setTheme(e.target.value as any)}>
           <option value="system">{t("settings.theme.system")}</option>
           <option value="dark">{t("settings.theme.dark")}</option>
           <option value="light">{t("settings.theme.light")}</option>
@@ -100,7 +100,7 @@ export default function Settings() {
       <div className="card" style={{ marginTop: 16 }}>
         <h3 style={{ marginTop: 0 }}>{t("settings.language")}</h3>
         <p style={{ color: "var(--text-dim)", fontSize: 13 }}>{t("settings.language.desc")}</p>
-        <select className="select" style={{ maxWidth: 260 }} value={lang} onChange={(e) => setLang(e.target.value as any)}>
+        <select className="select" style={{ maxWidth: 260 }} aria-label={t("settings.language")} value={lang} onChange={(e) => setLang(e.target.value as any)}>
           {LANGS.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
         </select>
       </div>
