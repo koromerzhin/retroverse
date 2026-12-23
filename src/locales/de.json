@@ -414,5 +414,16 @@
   "common.status": "Status",
   "common.game": "Spiel",
   "hash.progress": "Fortschritt: {scanned} / {total}{pct}",
-  "hash.calculating": "Berechne Hashes… {scanned} / {total}{pct}"
+  "hash.calculating": "Berechne Hashes… {scanned} / {total}{pct}",
+  "home.quickActions": "Schnellaktionen",
+  "sources.kind.local": "Lokal",
+  "sources.kind.remote": "Remote",
+  "library.colTitle": "Titel",
+  "library.colPlatform": "Plattform",
+  "library.colFiles": "Dateien",
+  "preservation.exportDatTitle": "DAT exportieren",
+  "preservation.exportHyperspinTitle": "HyperSpin exportieren (XML)",
+  "preservation.newDumps": "Neue Dumps",
+  "preservation.auditLog": "Audit-Protokoll",
+  "stats.ratio": "Dateien pro Spiel"
 }
