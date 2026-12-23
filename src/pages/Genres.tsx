@@ -56,7 +56,7 @@ export default function Genres() {
           {filtered.map((g: any) => (
             <div className="card" key={g.id} style={{ padding: 12 }}>
               <div style={{ fontWeight: 600, marginBottom: 4 }}>{nameOf(g)}</div>
-              <div style={{ fontSize: 11, color: "var(--text-muted)" }}>Parent: {g.parent_id ? (data || []).find((x: any) => x.id === g.parent_id)?.name_en || g.parent_id : "—"}</div>
+              <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{t("genres.parent")}: {g.parent_id ? (data || []).find((x: any) => x.id === g.parent_id)?.name_en || g.parent_id : "—"}</div>
             </div>
           ))}
         </div>
