@@ -459,17 +459,17 @@ export default function Library() {
             } catch {}
             return (
             <div className="game-card" key={e.game.id} onClick={() => navigate(`/game/${e.game.id}`)}>
-              <input type="checkbox" checked={selected.has(e.game.id)} onChange={() => toggleSelect(e.game.id)} onClick={(ev) => ev.stopPropagation()} style={{ position: "absolute", top: 8, left: 8, zIndex: 2 }} />
+              <input type="checkbox" aria-label={`Select ${e.game.title}`} checked={selected.has(e.game.id)} onChange={() => toggleSelect(e.game.id)} onClick={(ev) => ev.stopPropagation()} style={{ position: "absolute", top: 8, left: 8, zIndex: 2 }} />
               <div className="cover">{cover ? <img src={cover} alt="" style={{ width: "100%", height: "100%", objectFit: "contain", borderRadius: 8 }} loading="lazy" /> : "🎮"}</div>
               <div className="info">
                 <div className="title">{e.game.title}</div>
                 <div className="meta">{e.platform?.name ?? t("common.unknown")} · {e.file_count} {t("common.files")} · {presBadge(presStatus(e.game.id))}</div>
                 {(e.developer || e.publisher) && <div className="meta" style={{ fontSize: 10 }}>{[e.developer, e.publisher].filter(Boolean).join(" · ")}</div>}
-                <button className="btn" style={{ fontSize: 11, padding: "2px 6px", marginTop: 4 }} onClick={(ev) => { ev.stopPropagation(); api.toggleFavorite(e.game.id).then(() => qc.invalidateQueries({ queryKey: ["favorites"] })); }}>
+                <button className="btn" aria-label={(favorites || []).includes(e.game.id) ? "Remove from favorites" : "Add to favorites"} style={{ fontSize: 11, padding: "2px 6px", marginTop: 4 }} onClick={(ev) => { ev.stopPropagation(); api.toggleFavorite(e.game.id).then(() => qc.invalidateQueries({ queryKey: ["favorites"] })); }}>
                   {(favorites || []).includes(e.game.id) ? "★" : "☆"}
                 </button>
                 {needsHash(e) && (
-                  <button className="btn" style={{ fontSize: 11, padding: "2px 8px", marginTop: 6 }} disabled={hashingGame === e.game.id} onClick={(ev) => { ev.stopPropagation(); hashGame(e.game.id); }}>
+                  <button className="btn" aria-label={t("preservation.computeHashes")} style={{ fontSize: 11, padding: "2px 8px", marginTop: 6 }} disabled={hashingGame === e.game.id} onClick={(ev) => { ev.stopPropagation(); hashGame(e.game.id); }}>
                     {hashingGame === e.game.id ? "…" : t("preservation.computeHashes")}
                   </button>
                 )}
@@ -492,11 +492,11 @@ export default function Library() {
             <thead style={{ position: "sticky", top: 0, background: "var(--bg-2)", zIndex: 1 }}>
               <tr>
                 <th><input type="checkbox" onChange={(e) => e.target.checked ? selectAll() : clearSelection()} /></th>
-                {cols.title && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("title")}>Titre {sortKey === "title" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
-                {cols.platform && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("platform")}>Plateforme {sortKey === "platform" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
-                {cols.developer && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("developer")}>{t("library.colDeveloper")} {sortKey === "developer" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
-                {cols.publisher && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("publisher")}>{t("library.colPublisher")} {sortKey === "publisher" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
-                {cols.files && <th style={{ cursor: "pointer" }} onClick={() => toggleSort("files")}>Fichiers {sortKey === "files" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
+                {cols.title && <th style={{ cursor: "pointer" }} tabIndex={0} onClick={() => toggleSort("title")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSort("title"); } }}>{t("library.colTitle")} {sortKey === "title" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
+                {cols.platform && <th style={{ cursor: "pointer" }} tabIndex={0} onClick={() => toggleSort("platform")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSort("platform"); } }}>{t("library.colPlatform")} {sortKey === "platform" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
+                {cols.developer && <th style={{ cursor: "pointer" }} tabIndex={0} onClick={() => toggleSort("developer")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSort("developer"); } }}>{t("library.colDeveloper")} {sortKey === "developer" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
+                {cols.publisher && <th style={{ cursor: "pointer" }} tabIndex={0} onClick={() => toggleSort("publisher")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSort("publisher"); } }}>{t("library.colPublisher")} {sortKey === "publisher" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
+                {cols.files && <th style={{ cursor: "pointer" }} tabIndex={0} onClick={() => toggleSort("files")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSort("files"); } }}>{t("library.colFiles")} {sortKey === "files" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
                 {cols.hashes && <th>{t("library.colHashes")}</th>}
                 {cols.pres && <th>{t("library.colPres")}</th>}
               </tr>

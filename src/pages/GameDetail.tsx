@@ -145,13 +145,13 @@ export default function GameDetail() {
       <h1 className="page-title">{data.game.title}{presStatus && presStatus !== "unknown" && <span className="badge" style={{ fontSize: 11, marginLeft: 8, verticalAlign: "middle" }}>{presStatus === "verified" ? "✓ " + t("game.verified") : presStatus === "bad_dump" ? "✗ " + t("game.badDump") : presStatus}</span>}</h1>
       <p className="page-sub">{data.platform?.name ?? t("gameDetail.unknownPlatform")}</p>
 
-      <div className="row" style={{ marginBottom: 16, gap: 8 }}>
-        <button className={`btn ${tab === "info" ? "primary" : ""}`} onClick={() => setTab("info")}>Informations</button>
-        <button className={`btn ${tab === "files" ? "primary" : ""}`} onClick={() => setTab("files")}>Fichiers</button>
-        <button className={`btn ${tab === "hashes" ? "primary" : ""}`} onClick={() => setTab("hashes")}>{t("gameDetail.hashes")}</button>
-        <button className={`btn ${tab === "media" ? "primary" : ""}`} onClick={() => setTab("media")}>{t("game.media")}</button>
-        <button className={`btn ${tab === "versions" ? "primary" : ""}`} onClick={() => setTab("versions")}>Versions</button>
-        <button className={`btn ${tab === "achievements" ? "primary" : ""}`} onClick={() => setTab("achievements")}>{t("game.achievements")}</button>
+      <div className="row" role="tablist" style={{ marginBottom: 16, gap: 8 }}>
+        <button role="tab" aria-selected={tab === "info"} className={`btn ${tab === "info" ? "primary" : ""}`} onClick={() => setTab("info")}>{t("gameDetail.info")}</button>
+        <button role="tab" aria-selected={tab === "files"} className={`btn ${tab === "files" ? "primary" : ""}`} onClick={() => setTab("files")}>{t("gameDetail.files")}</button>
+        <button role="tab" aria-selected={tab === "hashes"} className={`btn ${tab === "hashes" ? "primary" : ""}`} onClick={() => setTab("hashes")}>{t("gameDetail.hashes")}</button>
+        <button role="tab" aria-selected={tab === "media"} className={`btn ${tab === "media" ? "primary" : ""}`} onClick={() => setTab("media")}>{t("game.media")}</button>
+        <button role="tab" aria-selected={tab === "versions"} className={`btn ${tab === "versions" ? "primary" : ""}`} onClick={() => setTab("versions")}>{t("game.versions")}</button>
+        <button role="tab" aria-selected={tab === "achievements"} className={`btn ${tab === "achievements" ? "primary" : ""}`} onClick={() => setTab("achievements")}>{t("game.achievements")}</button>
       </div>
 
       {tab === "info" && (

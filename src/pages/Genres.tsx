@@ -31,7 +31,7 @@ export default function Genres() {
       <div className="card" style={{ marginTop: 16 }}>
         <div className="row" style={{ gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
           <SearchInput value={search} onChange={setSearch} maxWidth={240} />
-          <button className="btn" onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}>{sortDir === "asc" ? "▲" : "▼"}</button>
+          <button className="btn" aria-label="Sort" onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}>{sortDir === "asc" ? "▲" : "▼"}</button>
           <div className="row" style={{ gap: 4, marginLeft: "auto" }}>
             <button className={`btn ${view === "cards" ? "primary" : ""}`} onClick={() => { setView("cards"); localStorage.setItem("retroverse.genres.view", "cards"); }}>Cards</button>
             <button className={`btn ${view === "list" ? "primary" : ""}`} onClick={() => { setView("list"); localStorage.setItem("retroverse.genres.view", "list"); }}>Liste</button>
@@ -48,7 +48,7 @@ export default function Genres() {
               setSyncing(false);
             }
           }}>
-            {syncing ? "…" : t("genres.sync")}
+            {syncing ? <><span className="spinner" /> {t("genres.sync")}</> : t("genres.sync")}
           </button>
         </div>
         {view === "cards" ? (
@@ -56,7 +56,7 @@ export default function Genres() {
           {filtered.map((g: any) => (
             <div className="card" key={g.id} style={{ padding: 12 }}>
               <div style={{ fontWeight: 600, marginBottom: 4 }}>{nameOf(g)}</div>
-              <div style={{ fontSize: 11, color: "var(--text-muted)" }}>Parent: {g.parent_id ? (data || []).find((x: any) => x.id === g.parent_id)?.name_en || g.parent_id : "—"}</div>
+              <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{t("genres.parent")}: {g.parent_id ? (data || []).find((x: any) => x.id === g.parent_id)?.name_en || g.parent_id : "—"}</div>
             </div>
           ))}
         </div>

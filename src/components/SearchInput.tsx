@@ -5,6 +5,7 @@ export default function SearchInput({ value, onChange, placeholder, maxWidth = 2
     <input
       className="input"
       data-search="true"
+      aria-label={placeholder || t("common.search")}
       style={{ maxWidth }}
       placeholder={placeholder || t("common.search")}
       value={value}

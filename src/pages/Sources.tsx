@@ -153,9 +153,9 @@ export default function Sources() {
         }
       } else {
         if (dialogType === "local") {
-          await api.addSource(localName.trim() || "Source locale", localPath);
+          await api.addSource(localName.trim() || t("sources.kind.local"), localPath);
         } else {
-          await api.addRemoteSource(rName.trim() || "Source distante", rHost.trim(), Number(rPort) || 22, rUser.trim(), rKey.trim(), rPath.trim());
+          await api.addRemoteSource(rName.trim() || t("sources.kind.remote"), rHost.trim(), Number(rPort) || 22, rUser.trim(), rKey.trim(), rPath.trim());
         }
       }
       qc.invalidateQueries({ queryKey: ["sources"] });
@@ -244,7 +244,7 @@ export default function Sources() {
         <div className="card" style={{ marginBottom: 16, background: "var(--bg-3)" }}>
           <span style={{ fontSize: 13, color: "var(--text-dim)" }}>Source active : </span>
           <strong>{active.name}</strong>
-          <span className="badge" style={{ marginLeft: 8 }}>{active.kind === "remote" ? "Distant" : "Local"}</span>
+          <span className="badge" style={{ marginLeft: 8 }}>{active.kind === "remote" ? t("sources.kind.remote") : t("sources.kind.local")}</span>
           <span style={{ marginLeft: 8, fontFamily: "monospace", fontSize: 12, color: "var(--text-muted)" }}>{active.kind === "remote" ? active.remote_path : active.path}</span>
         </div>
       )}
@@ -285,7 +285,7 @@ export default function Sources() {
                     )}
                   </td>
                   <td>{s.name}</td>
-                  <td><span className="badge">{s.kind === "remote" ? "Distant" : "Local"}</span></td>
+                  <td><span className="badge">{s.kind === "remote" ? t("sources.kind.remote") : t("sources.kind.local")}</span></td>
                   <td style={{ fontFamily: "monospace", fontSize: 12 }}>{s.kind === "remote" ? s.remote_path : s.path}</td>
                   <td>
                     <div className="row" style={{ gap: 6 }}>
@@ -303,7 +303,7 @@ export default function Sources() {
       )}
 
       {dialogOpen && (
-        <div className="modal-backdrop" onClick={() => setDialogOpen(false)}>
+        <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => setDialogOpen(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 520 }}>
             <h3 style={{ marginTop: 0 }}>{editing ? t("sources.editSource") : t("sources.addSource")}</h3>
 
@@ -363,16 +363,16 @@ export default function Sources() {
                   <input className="input" placeholder="sftp://user@host:port/chemin" onChange={(e) => editParseUrl(e.target.value)} />
                 </div>
                 <div style={{ marginTop: 8 }}>
-                  <label style={{ fontSize: 12, color: "var(--text-muted)" }}>{t("sources.host")}</label>
-                  <input className="input" value={editing ? editHost : rHost} onChange={(e) => editing ? setEditHost(e.target.value) : setRHost(e.target.value)} />
+                  <label htmlFor="src-host" style={{ fontSize: 12, color: "var(--text-muted)" }}>{t("sources.host")}</label>
+                  <input id="src-host" className="input" value={editing ? editHost : rHost} onChange={(e) => editing ? setEditHost(e.target.value) : setRHost(e.target.value)} />
                 </div>
                 <div style={{ marginTop: 8 }}>
                   <label style={{ fontSize: 12, color: "var(--text-muted)" }}>Port SSH</label>
                   <input className="input" value={editing ? editPort : rPort} onChange={(e) => editing ? setEditPort(e.target.value) : setRPort(e.target.value)} />
                 </div>
                 <div style={{ marginTop: 8 }}>
-                  <label style={{ fontSize: 12, color: "var(--text-muted)" }}>Utilisateur</label>
-                  <input className="input" value={editing ? editUser : rUser} onChange={(e) => editing ? setEditUser(e.target.value) : setRUser(e.target.value)} />
+                  <label htmlFor="src-user" style={{ fontSize: 12, color: "var(--text-muted)" }}>Utilisateur</label>
+                  <input id="src-user" className="input" value={editing ? editUser : rUser} onChange={(e) => editing ? setEditUser(e.target.value) : setRUser(e.target.value)} />
                 </div>
                 <div style={{ marginTop: 8 }}>
                   <label style={{ fontSize: 12, color: "var(--text-muted)" }}>{t("sources.sshKey")}</label>
@@ -402,7 +402,7 @@ export default function Sources() {
         </div>
       )}
       {glSource && (
-        <div className="modal-backdrop" onClick={() => (glBusy ? undefined : setGlSource(null))}>
+        <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={() => (glBusy ? undefined : setGlSource(null))}>
           <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560 }}>
             <h3 style={{ marginTop: 0 }}>{t("sources.generateTitle")}</h3>
             <p style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 0 }}>

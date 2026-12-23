@@ -40,13 +40,13 @@ export default function Classifications() {
       <div className="card" style={{ marginTop: 16, maxHeight: 480, overflow: "auto" }}>
         <div className="row" style={{ gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
           <SearchInput value={search} onChange={setSearch} maxWidth={240} />
-          <button className="btn" onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}>{sortDir === "asc" ? "▲" : "▼"}</button>
+          <button className="btn" aria-label="Sort" onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}>{sortDir === "asc" ? "▲" : "▼"}</button>
           <div className="row" style={{ gap: 4, marginLeft: "auto" }}>
             <button className={`btn ${view === "cards" ? "primary" : ""}`} onClick={() => { setView("cards"); localStorage.setItem("retroverse.classifications.view", "cards"); }}>Cards</button>
             <button className={`btn ${view === "list" ? "primary" : ""}`} onClick={() => { setView("list"); localStorage.setItem("retroverse.classifications.view", "list"); }}>Liste</button>
           </div>
           <button className="btn primary" disabled={syncing} onClick={sync}>
-            {syncing ? <><span className="spinner" /> Synchronisation...</> : t("classifications.sync")}
+            {syncing ? <><span className="spinner" /> {t("classifications.sync")}</> : t("classifications.sync")}
           </button>
         </div>
         {filtered.length === 0 ? (

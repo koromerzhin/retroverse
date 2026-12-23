@@ -24,7 +24,7 @@ export default function Developers() {
       <div className="card" style={{ marginTop: 16 }}>
         <div className="row" style={{ gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
           <SearchInput value={search} onChange={setSearch} maxWidth={240} />
-          <button className="btn" onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}>{sortDir === "asc" ? "▲" : "▼"}</button>
+          <button className="btn" aria-label="Sort" onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}>{sortDir === "asc" ? "▲" : "▼"}</button>
           <div className="row" style={{ gap: 4, marginLeft: "auto" }}>
             <button className={`btn ${view === "cards" ? "primary" : ""}`} onClick={() => { setView("cards"); localStorage.setItem("retroverse.developers.view", "cards"); }}>Cards</button>
             <button className={`btn ${view === "list" ? "primary" : ""}`} onClick={() => { setView("list"); localStorage.setItem("retroverse.developers.view", "list"); }}>Liste</button>
@@ -33,7 +33,7 @@ export default function Developers() {
         <div className="row" style={{ gap: 8, marginBottom: 8, flexWrap: "wrap", fontSize: 12, color: "var(--text-dim)" }}>
           {Object.keys(cols).map((c) => (
             <label key={c} style={{ display: "flex", alignItems: "center", gap: 4 }}>
-              <input type="checkbox" checked={cols[c]} onChange={(e) => setCols({ ...cols, [c]: e.target.checked })} />
+              <input type="checkbox" aria-label={c} checked={cols[c]} onChange={(e) => setCols({ ...cols, [c]: e.target.checked })} />
               {c}
             </label>
           ))}
@@ -51,7 +51,7 @@ export default function Developers() {
         ) : (
         <div style={{ maxHeight: 400, overflow: "auto", border: "1px solid var(--border)", borderRadius: 8 }}>
         <table className="table" style={{ width: "100%" }}>
-          <thead style={{ position: "sticky", top: 0, background: "var(--bg-2)", zIndex: 1 }}><tr><th style={{ cursor: "pointer" }} onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}>{t("common.name")} {sortDir === "asc" ? "▲" : "▼"}</th><th>{t("common.games")}</th></tr></thead>
+          <thead style={{ position: "sticky", top: 0, background: "var(--bg-2)", zIndex: 1 }}><tr><th style={{ cursor: "pointer" }} tabIndex={0} onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSortDir((d) => (d === "asc" ? "desc" : "asc")); } }}>{t("common.name")} {sortDir === "asc" ? "▲" : "▼"}</th><th>{t("common.games")}</th></tr></thead>
           <tbody>
             {filtered.map((d: any) => (
               <tr key={d.id}>
