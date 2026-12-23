@@ -492,11 +492,11 @@ export default function Library() {
             <thead style={{ position: "sticky", top: 0, background: "var(--bg-2)", zIndex: 1 }}>
               <tr>
                 <th><input type="checkbox" onChange={(e) => e.target.checked ? selectAll() : clearSelection()} /></th>
-                {cols.title && <th style={{ cursor: "pointer" }} tabIndex={0} onClick={() => toggleSort("title")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSort("title"); } }}>Titre {sortKey === "title" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
-                {cols.platform && <th style={{ cursor: "pointer" }} tabIndex={0} onClick={() => toggleSort("platform")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSort("platform"); } }}>Plateforme {sortKey === "platform" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
+                {cols.title && <th style={{ cursor: "pointer" }} tabIndex={0} onClick={() => toggleSort("title")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSort("title"); } }}>{t("library.colTitle")} {sortKey === "title" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
+                {cols.platform && <th style={{ cursor: "pointer" }} tabIndex={0} onClick={() => toggleSort("platform")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSort("platform"); } }}>{t("library.colPlatform")} {sortKey === "platform" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
                 {cols.developer && <th style={{ cursor: "pointer" }} tabIndex={0} onClick={() => toggleSort("developer")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSort("developer"); } }}>{t("library.colDeveloper")} {sortKey === "developer" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
                 {cols.publisher && <th style={{ cursor: "pointer" }} tabIndex={0} onClick={() => toggleSort("publisher")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSort("publisher"); } }}>{t("library.colPublisher")} {sortKey === "publisher" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
-                {cols.files && <th style={{ cursor: "pointer" }} tabIndex={0} onClick={() => toggleSort("files")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSort("files"); } }}>Fichiers {sortKey === "files" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
+                {cols.files && <th style={{ cursor: "pointer" }} tabIndex={0} onClick={() => toggleSort("files")} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSort("files"); } }}>{t("library.colFiles")} {sortKey === "files" ? (sortDir === "asc" ? "▲" : "▼") : ""}</th>}
                 {cols.hashes && <th>{t("library.colHashes")}</th>}
                 {cols.pres && <th>{t("library.colPres")}</th>}
               </tr>
