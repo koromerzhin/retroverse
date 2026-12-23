@@ -234,7 +234,7 @@ export default function App() {
           }}
         >
           <span>{t("scan.inProgress")} {formatNumber(scanProgress.scanned)}{scanProgress.total > 0 ? ` / ${formatNumber(scanProgress.total)}` : ""} {t("common.files")}{scanProgress.total > 0 ? ` (${Math.round((scanProgress.scanned / scanProgress.total) * 100)}%)` : ""}</span>
-          <div style={{ flex: 1, height: 4, background: "var(--bg-3)", borderRadius: 2, overflow: "hidden", maxWidth: 300 }}>
+          <div style={{ flex: 1, height: 4, background: "var(--bg-3)", borderRadius: 2, overflow: "hidden", maxWidth: 300 }} role="progressbar" aria-valuenow={scanProgress.scanned} aria-valuemin={0} aria-valuemax={scanProgress.total || 100}>
             <div style={{
               height: "100%",
               width: scanProgress.total > 0 ? `${Math.min(100, (scanProgress.scanned / scanProgress.total) * 100)}%` : "100%",
@@ -295,7 +295,7 @@ export default function App() {
           }}
         >
           <span>{t("hash.calculating", { scanned: formatNumber(hashProgress.scanned), total: formatNumber(hashProgress.total), pct: hashProgress.total > 0 ? ` (${Math.round((hashProgress.scanned / hashProgress.total) * 100)}%)` : "" })}</span>
-          <div style={{ flex: 1, height: 4, background: "var(--bg-3)", borderRadius: 2, overflow: "hidden", maxWidth: 300 }}>
+          <div style={{ flex: 1, height: 4, background: "var(--bg-3)", borderRadius: 2, overflow: "hidden", maxWidth: 300 }} role="progressbar" aria-valuenow={hashProgress.scanned} aria-valuemin={0} aria-valuemax={hashProgress.total || 100}>
             <div style={{
               height: "100%",
               width: hashProgress.total > 0 ? `${Math.min(100, (hashProgress.scanned / hashProgress.total) * 100)}%` : "100%",
@@ -373,6 +373,7 @@ export default function App() {
             <small>{t("app.subtitle")}</small>
           </div>
         </div>
+        <nav aria-label="Main navigation">
         {nav.map((n) => (
           <NavLink
             key={n.to}
@@ -381,10 +382,11 @@ export default function App() {
             className={({ isActive }) => "nav-item" + (isActive ? " active" : "")}
             onClick={() => setSidebarOpen(false)}
           >
-            <span>{n.icon}</span>
+            <span aria-hidden="true">{n.icon}</span>
             {t(n.labelKey)}
           </NavLink>
         ))}
+        </nav>
         <div style={{ marginTop: "auto", padding: "6px 14px 2px", fontSize: 11, color: "var(--text-muted)", letterSpacing: ".3px" }}>
           {appVersion ? `Version ${appVersion}` : ""}
         </div>
