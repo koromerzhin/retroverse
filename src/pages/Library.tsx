@@ -38,6 +38,7 @@ export default function Library() {
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [hashingGame, setHashingGame] = useState<string | null>(null);
+  const [searchingGame, setSearchingGame] = useState<string | null>(null);
   const [sortKey, setSortKey] = useState<"title" | "platform" | "developer" | "publisher" | "files">("title");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const toggleSort = (k: "title" | "platform" | "developer" | "publisher" | "files") => {
@@ -186,6 +187,22 @@ export default function Library() {
     clearSelection();
   };
 
+  const handleSearchGame = async (id: string) => {
+    setSearchingGame(id);
+    try {
+      await api.enrichGame(id, "screenscraper");
+      qc.invalidateQueries({ queryKey: ["games"] });
+      qc.invalidateQueries({ queryKey: ["ss-no-result"] });
+      api.showNotification("RETROVERSE", t("toast.metadataDone")).catch(() => {});
+    } catch (err: any) {
+      qc.invalidateQueries({ queryKey: ["ss-no-result"] });
+      const msg = String(err).toLowerCase().includes("not found") ? t("game.noResultSS") : String(err);
+      api.showNotification("RETROVERSE", msg).catch(() => {});
+    } finally {
+      setSearchingGame(null);
+    }
+  };
+
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const grouped: [string, LibraryEntry[]][] = (() => {
     if (group === "none") return [["", sortedGames]];
@@ -330,7 +347,7 @@ export default function Library() {
         </button>
         <button className="btn primary" disabled={enrichingAll} onClick={async () => {
           setEnrichingAll(true);
-          try { await api.enrichAllEligible(); } catch (e: any) { api.showNotification("RETROVERSE", String(e)).catch(() => {}); }
+          try { await api.enrichAllEligible(platform, search.trim() || undefined, developer, publisher, onlyMissingHash); } catch (e: any) { api.showNotification("RETROVERSE", String(e)).catch(() => {}); }
           finally { setEnrichingAll(false); setEnrichProgress(null); qc.invalidateQueries({ queryKey: ["games"] }); qc.invalidateQueries({ queryKey: ["ss-no-result"] }); }
         }}>
           {enrichingAll ? <><span className="spinner" /> {t("library.searching")}</> : t("library.searchAll")}
@@ -457,8 +474,8 @@ export default function Library() {
                   </button>
                 )}
                 {isEligible(e) && !hasNoResult(e.game.id) && (
-                  <button className="btn primary" style={{ fontSize: 11, padding: "2px 8px", marginTop: 6, marginLeft: 4 }} onClick={(ev) => { ev.stopPropagation(); api.enrichGame(e.game.id, "screenscraper").then(() => { qc.invalidateQueries({ queryKey: ["games"] }); qc.invalidateQueries({ queryKey: ["ss-no-result"] }); api.showNotification("RETROVERSE", t("toast.metadataDone")).catch(() => {}); }).catch((err) => { qc.invalidateQueries({ queryKey: ["ss-no-result"] }); const msg = String(err).toLowerCase().includes("not found") ? t("game.noResultSS") : String(err); api.showNotification("RETROVERSE", msg).catch(() => {}); }); }}>
-                    {t("common.searchBtn")}
+                  <button className="btn primary" style={{ fontSize: 11, padding: "2px 8px", marginTop: 6, marginLeft: 4 }} disabled={searchingGame === e.game.id} onClick={(ev) => { ev.stopPropagation(); handleSearchGame(e.game.id); }}>
+                    {searchingGame === e.game.id ? <><span className="spinner" /> {t("common.searchBtn")}</> : t("common.searchBtn")}
                   </button>
                 )}
                 {hasNoResult(e.game.id) && (
@@ -502,8 +519,8 @@ export default function Library() {
                       </button>
                     ) : "✓"}
                     {isEligible(e) && !hasNoResult(e.game.id) && (
-                      <button className="btn primary" style={{ fontSize: 11, padding: "2px 8px", marginLeft: 4 }} onClick={() => { api.enrichGame(e.game.id, "screenscraper").then(() => { qc.invalidateQueries({ queryKey: ["games"] }); qc.invalidateQueries({ queryKey: ["ss-no-result"] }); api.showNotification("RETROVERSE", t("toast.metadataDone")).catch(() => {}); }).catch((err) => { qc.invalidateQueries({ queryKey: ["ss-no-result"] }); const msg = String(err).toLowerCase().includes("not found") ? t("game.noResultSS") : String(err); api.showNotification("RETROVERSE", msg).catch(() => {}); }); }}>
-                        {t("common.searchBtn")}
+                      <button className="btn primary" style={{ fontSize: 11, padding: "2px 8px", marginLeft: 4 }} disabled={searchingGame === e.game.id} onClick={() => { handleSearchGame(e.game.id); }}>
+                        {searchingGame === e.game.id ? <><span className="spinner" /> {t("common.searchBtn")}</> : t("common.searchBtn")}
                       </button>
                     )}
                     {hasNoResult(e.game.id) && (
