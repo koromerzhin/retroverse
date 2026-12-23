@@ -69,7 +69,7 @@ pub fn list_games(
     }
     if missing_hash == Some(true) {
         where_clauses.push(
-            "EXISTS (SELECT 1 FROM game_files gf2 JOIN game_file_links l2 ON l2.file_id=gf2.id WHERE l2.game_id=g.id AND (gf2.hash IS NULL OR gf2.crc32 IS NULL OR gf2.md5 IS NULL OR gf2.sha1 IS NULL OR gf2.sha512 IS NULL OR ((gf2.extension='zip' OR gf2.extension='7z') AND gf2.archive_hash IS NULL)))".to_string(),
+            "EXISTS (SELECT 1 FROM game_files gf2 JOIN game_file_links l2 ON l2.file_id=gf2.id WHERE l2.game_id=g.id AND gf2.extension != 'iso' AND (gf2.hash IS NULL OR gf2.crc32 IS NULL OR gf2.md5 IS NULL OR gf2.sha1 IS NULL OR gf2.sha512 IS NULL OR ((gf2.extension='zip' OR gf2.extension='7z') AND gf2.archive_hash IS NULL)))".to_string(),
         );
         where_clauses.push(
             "EXISTS (SELECT 1 FROM game_files gf3 JOIN game_file_links l3 ON l3.file_id=gf3.id WHERE l3.game_id=g.id AND gf3.extension != 'scummvm')".to_string(),

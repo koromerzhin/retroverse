@@ -19,7 +19,7 @@ pub async fn compute_hashes_for_game_inner(
     let files: Vec<FileInfo> = {
         let conn = state.db.lock().unwrap();
         let mut stmt = conn.prepare(
-            "SELECT gf.id, gf.path, gf.source_id, gs.kind, gs.connection_id FROM game_files gf JOIN game_file_links l ON l.file_id = gf.id JOIN game_sources gs ON gs.id = gf.source_id WHERE l.game_id = ?1 AND (gf.hash IS NULL OR gf.crc32 IS NULL OR gf.md5 IS NULL OR gf.sha1 IS NULL OR gf.sha512 IS NULL OR ((gf.extension='zip' OR gf.extension='7z') AND gf.archive_hash IS NULL) OR gf.hashed_mtime IS NULL OR gf.hashed_mtime != gf.modified_at OR gf.hashed_size != gf.size)",
+            "SELECT gf.id, gf.path, gf.source_id, gs.kind, gs.connection_id FROM game_files gf JOIN game_file_links l ON l.file_id = gf.id JOIN game_sources gs ON gs.id = gf.source_id WHERE l.game_id = ?1 AND gf.extension != 'iso' AND (gf.hash IS NULL OR gf.crc32 IS NULL OR gf.md5 IS NULL OR gf.sha1 IS NULL OR gf.sha512 IS NULL OR ((gf.extension='zip' OR gf.extension='7z') AND gf.archive_hash IS NULL) OR gf.hashed_mtime IS NULL OR gf.hashed_mtime != gf.modified_at OR gf.hashed_size != gf.size)",
         )?;
         let rows = stmt.query_map([game_id.clone()], |r| {
             Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?))
@@ -316,7 +316,7 @@ pub async fn compute_hashes_for_platform(
     let ids: Vec<String> = {
         let conn = state.db.lock().unwrap();
         let mut stmt = conn.prepare(
-            "SELECT id FROM game_files WHERE platform_id=?1 AND (hash IS NULL OR crc32 IS NULL OR md5 IS NULL OR sha1 IS NULL OR sha512 IS NULL OR ((extension='zip' OR extension='7z') AND archive_hash IS NULL) OR hashed_mtime IS NULL OR hashed_mtime != modified_at OR hashed_size != size)",
+            "SELECT id FROM game_files WHERE platform_id=?1 AND extension != 'iso' AND (hash IS NULL OR crc32 IS NULL OR md5 IS NULL OR sha1 IS NULL OR sha512 IS NULL OR ((extension='zip' OR extension='7z') AND archive_hash IS NULL) OR hashed_mtime IS NULL OR hashed_mtime != modified_at OR hashed_size != size)",
         )?;
         stmt.query_map([platform_id.clone()], |r| r.get(0))?
             .collect::<rusqlite::Result<Vec<_>>>()?
@@ -364,7 +364,7 @@ pub fn unhashed_counts_by_platform(
 ) -> Result<std::collections::HashMap<String, i64>> {
     let conn = state.db.lock().unwrap();
     let mut stmt = conn.prepare(
-        "SELECT platform_id, COUNT(*) FROM game_files WHERE platform_id IS NOT NULL AND (hash IS NULL OR crc32 IS NULL OR md5 IS NULL OR sha1 IS NULL OR sha512 IS NULL OR ((extension='zip' OR extension='7z') AND archive_hash IS NULL) OR hashed_mtime IS NULL OR hashed_mtime != modified_at OR hashed_size != size) GROUP BY platform_id",
+        "SELECT platform_id, COUNT(*) FROM game_files WHERE platform_id IS NOT NULL AND extension != 'iso' AND (hash IS NULL OR crc32 IS NULL OR md5 IS NULL OR sha1 IS NULL OR sha512 IS NULL OR ((extension='zip' OR extension='7z') AND archive_hash IS NULL) OR hashed_mtime IS NULL OR hashed_mtime != modified_at OR hashed_size != size) GROUP BY platform_id",
     )?;
     let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)))?;
     let mut map = std::collections::HashMap::new();

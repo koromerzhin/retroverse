@@ -101,8 +101,8 @@ export default function Library() {
   const games = result?.items ?? [];
   const total = result?.total ?? 0;
   const hasNoResult = (id: string) => (noResultIds || []).includes(id);
-  const isEligible = (e: LibraryEntry) => (e.files || []).length > 0 && !(e.files || []).some((f: any) => !f.hash || !f.sha512 || ((f.extension === "zip" || f.extension === "7z") && !f.archive_hash));
-  const needsHash = (e: LibraryEntry) => (e.files || []).some((f: any) => !f.hash || !f.sha512 || ((f.extension === "zip" || f.extension === "7z") && !f.archive_hash)) && !(e.files || []).every((f: any) => f.extension === "scummvm");
+  const isEligible = (e: LibraryEntry) => (e.files || []).length > 0 && !(e.files || []).some((f: any) => f.extension !== "iso" && (!f.hash || !f.sha512 || ((f.extension === "zip" || f.extension === "7z") && !f.archive_hash)));
+  const needsHash = (e: LibraryEntry) => (e.files || []).some((f: any) => f.extension !== "iso" && (!f.hash || !f.sha512 || ((f.extension === "zip" || f.extension === "7z") && !f.archive_hash))) && !(e.files || []).every((f: any) => f.extension === "scummvm" || f.extension === "iso");
   const sortedGames = useMemo(() => [...games].filter((e) => {
     if (onlyNoMeta && e.game.metadata_json) return false;
     if (onlyFavorites && !(favorites || []).includes(e.game.id)) return false;
@@ -457,7 +457,7 @@ export default function Library() {
                   </button>
                 )}
                 {isEligible(e) && !hasNoResult(e.game.id) && (
-                  <button className="btn primary" style={{ fontSize: 11, padding: "2px 8px", marginTop: 6, marginLeft: 4 }} onClick={(ev) => { ev.stopPropagation(); api.enrichGame(e.game.id, "screenscraper").then(() => { qc.invalidateQueries({ queryKey: ["games"] }); qc.invalidateQueries({ queryKey: ["ss-no-result"] }); api.showNotification("RETROVERSE", t("toast.metadataDone")).catch(() => {}); }).catch((err) => { qc.invalidateQueries({ queryKey: ["ss-no-result"] }); api.showNotification("RETROVERSE", String(err)).catch(() => {}); }); }}>
+                  <button className="btn primary" style={{ fontSize: 11, padding: "2px 8px", marginTop: 6, marginLeft: 4 }} onClick={(ev) => { ev.stopPropagation(); api.enrichGame(e.game.id, "screenscraper").then(() => { qc.invalidateQueries({ queryKey: ["games"] }); qc.invalidateQueries({ queryKey: ["ss-no-result"] }); api.showNotification("RETROVERSE", t("toast.metadataDone")).catch(() => {}); }).catch((err) => { qc.invalidateQueries({ queryKey: ["ss-no-result"] }); const msg = String(err).toLowerCase().includes("not found") ? t("game.noResultSS") : String(err); api.showNotification("RETROVERSE", msg).catch(() => {}); }); }}>
                     {t("common.searchBtn")}
                   </button>
                 )}
@@ -502,7 +502,7 @@ export default function Library() {
                       </button>
                     ) : "✓"}
                     {isEligible(e) && !hasNoResult(e.game.id) && (
-                      <button className="btn primary" style={{ fontSize: 11, padding: "2px 8px", marginLeft: 4 }} onClick={() => { api.enrichGame(e.game.id, "screenscraper").then(() => { qc.invalidateQueries({ queryKey: ["games"] }); qc.invalidateQueries({ queryKey: ["ss-no-result"] }); api.showNotification("RETROVERSE", t("toast.metadataDone")).catch(() => {}); }).catch((err) => { qc.invalidateQueries({ queryKey: ["ss-no-result"] }); api.showNotification("RETROVERSE", String(err)).catch(() => {}); }); }}>
+                      <button className="btn primary" style={{ fontSize: 11, padding: "2px 8px", marginLeft: 4 }} onClick={() => { api.enrichGame(e.game.id, "screenscraper").then(() => { qc.invalidateQueries({ queryKey: ["games"] }); qc.invalidateQueries({ queryKey: ["ss-no-result"] }); api.showNotification("RETROVERSE", t("toast.metadataDone")).catch(() => {}); }).catch((err) => { qc.invalidateQueries({ queryKey: ["ss-no-result"] }); const msg = String(err).toLowerCase().includes("not found") ? t("game.noResultSS") : String(err); api.showNotification("RETROVERSE", msg).catch(() => {}); }); }}>
                         {t("common.searchBtn")}
                       </button>
                     )}
