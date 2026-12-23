@@ -52,7 +52,7 @@ export default function Discovery() {
         <h3 style={{ marginTop: 0 }}>{t("discovery.collections")}</h3>
         <div className="row" style={{ marginBottom: 12, gap: 8 }}>
           <input className="input" aria-label={t("discovery.newCollection")} placeholder={t("discovery.newCollection")} value={collName} onChange={(e) => setCollName(e.target.value)} style={{ maxWidth: 260 }} />
-          <button className="btn primary" onClick={() => createMut.mutate()} disabled={!collName.trim() || createMut.isPending}>{t("discovery.create")}</button>
+          <button className="btn primary" onClick={() => createMut.mutate()} disabled={!collName.trim() || createMut.isPending}>{createMut.isPending ? <><span className="spinner" /> {t("discovery.create")}</> : t("discovery.create")}</button>
         </div>
         {(collections || []).length === 0 ? (
           <EmptyState icon="📂" message={t("discovery.noCollections")} />
