@@ -1,6 +1,6 @@
 [package]
 name = "retroverse"
-version = "0.1.0"
+version = "0.9.0"
 description = "RETROVERSE - The Universal Video Game Collection Companion"
 authors = ["koromerzhin"]
 edition = "2024"
@@ -10,11 +10,18 @@ license = "GPL-3.0-or-later"
 name = "retroverse_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
+[target.'cfg(target_os = "linux")'.dependencies]
+ksni = "0.3"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["webview-data-url", "protocol-asset"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
 tauri-plugin-opener = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
@@ -26,9 +33,21 @@ walkdir = "2.5"
 chrono = { version = "0.4", features = ["serde"] }
 uuid = { version = "1", features = ["v4", "serde"] }
 sha2 = "0.10"
+sha1 = "0.11"
+md5 = "0.8"
+crc = "3"
+zip = "2"
+sevenz-rust = "0.6"
+russh = "0.65"
+russh-sftp = "3.0"
+ureq = { version = "3", features = ["rustls", "json"] }
 thiserror = "2"
+strsim = "0.11"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tracing-appender = "0.2"
+base64 = "0.23"
+notify-rust = "4"
 dirs = "5"
 anyhow = "1"
 

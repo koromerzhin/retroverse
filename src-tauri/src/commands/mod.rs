@@ -1,11 +1,39 @@
+//! Commands for mod.
+
+pub mod app;
+pub mod backup;
+pub mod classifications;
+pub mod companion;
+pub mod entities;
+pub mod gamelists;
+pub mod genres;
 pub mod library;
+pub mod metadata;
+pub mod notifications;
 pub mod platforms;
+pub mod preservation;
+pub mod remote;
+pub mod retroachievements;
 pub mod scans;
 pub mod settings;
 pub mod sources;
+pub mod steamgriddb;
 
+pub use app::*;
+pub use backup::*;
+pub use classifications::*;
+pub use companion::*;
+pub use entities::*;
+pub use gamelists::*;
+pub use genres::*;
 pub use library::*;
+pub use metadata::*;
+pub use notifications::*;
 pub use platforms::*;
+pub use preservation::*;
+pub use remote::*;
+pub use retroachievements::*;
 pub use scans::*;
 pub use settings::*;
 pub use sources::*;
+pub use steamgriddb::*;
